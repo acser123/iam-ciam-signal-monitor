@@ -31,6 +31,17 @@ try{
  await start()
  for(const path of ['/','/app.js','/app.css','/api/collection-plan?health=1','/api/collection-failures'])
   assert.equal((await request(path)).status,200,path)
+ const css=await (await request('/app.css')).text()
+ assert.doesNotMatch(css,/fonts\.(googleapis|gstatic)\.com/)
+ const fonts=new Set([...css.matchAll(/url\(["']?([^"')]+\.woff2)/g)].map(m=>new URL(m[1],origin+'/app.css').href))
+ assert.equal(fonts.size,8)
+ for(const url of fonts){
+  assert.equal(new URL(url).origin,origin)
+  const font=await fetch(url)
+  assert.equal(font.status,200)
+  assert.equal(font.headers.get('content-type'),'font/woff2')
+  assert.equal(Buffer.from(await font.arrayBuffer()).toString('ascii',0,4),'wOF2')
+ }
  const first=await state()
  assert.equal(first.isOwner,true)
  const sources=first.records.filter(r=>r.kind==='source')

@@ -1,5 +1,5 @@
 import {createServer} from 'node:http'
-import {readFileSync} from 'node:fs'
+import {readFileSync,readdirSync} from 'node:fs'
 import {filename,sqlite} from './database'
 import {restrictOutbound} from './network'
 import {schedule} from './schedule'
@@ -14,11 +14,14 @@ const port=Number(process.env.PORT||4173)
 if(!Number.isInteger(port)||port<1||port>65535)throw Error('Invalid PORT')
 const host='127.0.0.1:'+port,origin='http://'+host
 const scheduled=process.argv.includes('--schedule')
-const files=new Map([
+const files=new Map<string,[string,string|Buffer]>([
  ['/', ['text/html','<!doctype html><html lang="en" data-schedule="'+(scheduled?'on':'off')+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Identity Signal · Local</title><link rel="stylesheet" href="/app.css"><div id="root"></div><script src="/app.js"></script></html>']],
  ['/app.js',['text/javascript',readFileSync('dist/app.js','utf8')]],
  ['/app.css',['text/css',readFileSync('dist/app.css','utf8')]]
 ])
+for(const file of readdirSync('dist/fonts')){
+ if(file.endsWith('.woff2'))files.set('/fonts/'+file,['font/woff2',readFileSync('dist/fonts/'+file)])
+}
 const handlers=new Map<string,(r:Request)=>Promise<Response>>([
  ['GET /api/state',state.GET],['GET /api/history',history.GET],
  ['POST /api/record',record.POST],['DELETE /api/record',record.DELETE],
@@ -39,7 +42,7 @@ const server=createServer(async(req,res)=>{
   const url=new URL(req.url||'/',origin)
   if(url.origin!==origin){res.writeHead(400).end();return}
   const file=files.get(url.pathname)
-  if(file&&req.method==='GET'){res.setHeader('Content-Type',file[0]+'; charset=utf-8');res.end(file[1]);return}
+  if(file&&req.method==='GET'){res.setHeader('Content-Type',file[0]+(typeof file[1]==='string'?'; charset=utf-8':''));res.end(file[1]);return}
   const handler=handlers.get(req.method+' '+url.pathname)
   if(!handler){res.writeHead(404).end();return}
   let size=0

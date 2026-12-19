@@ -1,7 +1,7 @@
 import {build} from 'esbuild'
 import {resolve} from 'node:path'
 
-await build({entryPoints:['local/client.tsx'],bundle:true,jsx:'automatic',outfile:'dist/app.js',minify:true,define:{'process.env.NODE_ENV':'"production"'}})
+await build({entryPoints:['local/client.tsx'],bundle:true,loader:{'.woff2':'file'},assetNames:'fonts/[name]',jsx:'automatic',outfile:'dist/app.js',minify:true,define:{'process.env.NODE_ENV':'"production"'}})
 await build({
  entryPoints:['local/server.ts'],platform:'node',target:'node22',bundle:true,
  outfile:'dist/server.cjs',packages:'external',
