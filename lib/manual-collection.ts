@@ -1,3 +1,4 @@
+import {outcome} from './manual-health';
 import {fallbackEndpoints} from './source-discovery';
 import {collectionSettings,defaultCollection,type CollectionSettings} from './collection-settings';
 export type Entry={title:string;url:string;date:string;summary:string;publishedAt?:string};
@@ -93,5 +94,5 @@ export async function collectSource(source:any,existing:any[],fetcher:typeof fet
   result.notes='Fetched '+result.pagesRead+' page(s), '+result.bytesRead+' bytes, using the saved per-source limits. Findings are unverified leads. '+(settings.includeUndated?'Undated leads have unknown coverage-window membership. ':'')+'Only discoverable links and enabled RSS/Atom, JSON-LD and metadata extraction methods were checked. JavaScript-only content, unstructured releases and undiscovered archive pages are not exhaustively covered.';
   if(!result.entriesFound)result.notes+=' No extractable entries were found; this does not establish that there were no changes.';
  }catch(e){result.status='Failed';result.errors.push(String(e instanceof Error?e.message:e).slice(0,1000));result.notes='The source could not be collected. No complete-coverage claim is made.'}
- result.finishedAt=new Date().toISOString();return result;
+ result.status=outcome(result);result.finishedAt=new Date().toISOString();return result;
 }

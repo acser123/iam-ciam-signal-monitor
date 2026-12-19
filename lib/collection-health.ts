@@ -3,7 +3,7 @@ export function collectionHealth(job:Job,now=Date.now()){
  const unfinished=job.queue.length>0;
  const stale=unfinished&&now-Date.parse(job.updatedAt)>24*60*60*1000;
  return {retrieval:job.queue.length?'Queued':job.pages?'Downloaded':'No usable pages',
-  review:(job.pendingCount??job.pending.length)?'Awaiting review':(job.heldCount??job.held?.length)?'Research required':'Reviewed',
+  review:(job.pendingCount??job.pending.length)?'Awaiting review':(job.heldCount??job.held?.length)?'Research required':job.state==='finished'?'Reviewed':'Incomplete',
   coverage:job.state==='finished'?'Discoverable coverage reviewed':'Incomplete',
   stale,retrievalComplete:job.queue.length===0,heldCandidates:job.heldCount??job.held?.length??0,
   status:job.state==='finished'?'Reviewed':job.state==='awaiting_review'?'Awaiting review':job.state==='pending'?'Queued':job.pages?'Partial':'Failed'};
