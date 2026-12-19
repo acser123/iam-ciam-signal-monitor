@@ -1,10 +1,16 @@
 # IAM & CIAM Signal Monitor
 
-[Live dashboard](https://iam-ciam-signals.acser690814.chatgpt.site/) · [GitHub repository](https://github.com/acser123/iam-ciam-signal-monitor) · [Local setup](README.md#local-d1-migrations)
+[Live dashboard](https://iam-ciam-signals.acser690814.chatgpt.site/) · [GitHub repository](https://github.com/acser123/iam-ciam-signal-monitor) · [Local setup](https://github.com/acser123/iam-ciam-signal-monitor/blob/main/README.md#local-d1-migrations)
 
 This project tracks public vendor announcements for workforce and customer identity teams. Analysts use the Signals feed to review changes, link evidence to trends, compare vendors and export findings. A newly collected item starts as an **unverified lead**. Check the original source and its publication date before relying on it in a comparison.
 
-## Starting point for the next maintainer
+## Standalone branch
+
+This branch forks the hosted app at 81e2f33, including oversized-page discovery and atomic collection writes. Use the [standalone instructions](README.md) for installation, storage and testing. The sections below describe the hosted baseline and its history.
+
+The local build in `local/build.mjs` bundles the dashboard and six API paths. It maps hosted identity and database imports to `local/identity.ts` and `local/database.ts`. Only `local/server.ts` exposes the app to HTTP. It accepts loopback access and checks write origins. The SQLite adapter applies pending migrations at startup and executes batches transactionally. `local/schedule.ts` runs the existing on-demand collector independently of the browser. The hosted job system and hosted release process are not used in this branch.
+
+## Hosted baseline
 
 The application baseline for this handoff is [45eeefd](https://github.com/acser123/iam-ciam-signal-monitor/commit/45eeefd36baba81ed5e0a891353dfcc151b9f681). At that revision the GitHub and deployed source trees matched. GitHub is public. The hosted dashboard has a separate, restricted audience. Keep production credentials and private database exports out of Git.
 
@@ -50,7 +56,7 @@ Sources refreshes health every ten seconds while visible and offers a manual ref
 
 Scheduled coverage counts enabled sources with a polling period. Paused and manual-only sources are excluded. A manual download does not mark a scheduled period reviewed. Treat rankings cautiously when source coverage differs.
 
-## Local verification and release
+## Hosted branch verification and release
 
 Use Node.js 22.13 or newer and the committed npm lockfile. From the repository root run:
 
@@ -60,7 +66,7 @@ node_modules/.bin/tsx --test tests/*.ts
 npm run build
 ```
 
-For a local database, follow the [D1 instructions](README.md#local-d1-migrations) after building. Apply only pending SQL files in ascending order, through `0007_manual_cursors.sql` at this baseline. Start the development server with `npm run dev`. Hosted identity and production records are separate from local state.
+For a local database, follow the [D1 instructions](https://github.com/acser123/iam-ciam-signal-monitor/blob/main/README.md#local-d1-migrations) after building. Apply only pending SQL files in ascending order, through `0007_manual_cursors.sql` at this baseline. Start the development server with `npm run dev`. Hosted identity and production records are separate from local state.
 
 The baseline passed 50 automated tests. A local database test with simulated responses confirmed that the queue decreased from two links to one to zero and the checkpoint was deleted. The hosted table was verified after deployment.
 

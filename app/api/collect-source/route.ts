@@ -36,7 +36,7 @@ export async function POST(request:Request){try{
  const completion=await writeCollection(db,source.id,{source,result:persisted,checkpoint})
  released=true
  if(completion.state!=='saved')return json({error:'Source configuration changed or the check was replaced. The earlier result was not applied.'},409)
- await save({id:'manual-run-'+crypto.randomUUID(),kind:'run',date:result.finishedAt,vendor:source.vendor||source.vendorId.replace(/^vendor-/,''),sourceUrl:source.url,title:'Manual collection · '+source.label,summary:result.status+': '+result.added+' new signals, '+result.duplicates+' duplicates. '+result.notes,sourceId:source.id,result:persisted},'owner');
+ await save({id:'manual-run-'+crypto.randomUUID(),kind:'run',date:result.finishedAt,vendor:source.vendor||source.vendorId.replace(/^vendor-/,''),sourceUrl:source.url,title:(input.background?'Background collection · ':'Manual collection · ')+source.label,summary:result.status+': '+result.added+' new signals, '+result.duplicates+' duplicates. '+result.notes,sourceId:source.id,result:persisted},'owner');
  return json({result});
  }finally{
   if(!released)await writeCollection(db,source.id,{source}).catch(()=>{})

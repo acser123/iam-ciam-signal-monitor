@@ -1,0 +1,64 @@
+import {createServer} from 'node:http'
+import {readFileSync} from 'node:fs'
+import {filename,sqlite} from './database'
+import {restrictOutbound} from './network'
+import {schedule} from './schedule'
+import {initialize} from '../lib/store'
+import * as state from '../app/api/state/route'
+import * as record from '../app/api/record/route'
+import * as history from '../app/api/history/route'
+import * as health from '../app/api/collection-plan/route'
+import * as collect from '../app/api/collect-source/route'
+
+const port=Number(process.env.PORT||4173)
+if(!Number.isInteger(port)||port<1||port>65535)throw Error('Invalid PORT')
+const host='127.0.0.1:'+port,origin='http://'+host
+const scheduled=process.argv.includes('--schedule')
+const files=new Map([
+ ['/', ['text/html','<!doctype html><html lang="en" data-schedule="'+(scheduled?'on':'off')+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Identity Signal · Local</title><link rel="stylesheet" href="/app.css"><div id="root"></div><script src="/app.js"></script></html>']],
+ ['/app.js',['text/javascript',readFileSync('dist/app.js','utf8')]],
+ ['/app.css',['text/css',readFileSync('dist/app.css','utf8')]]
+])
+const handlers=new Map<string,(r:Request)=>Promise<Response>>([
+ ['GET /api/state',state.GET],['GET /api/history',history.GET],
+ ['POST /api/record',record.POST],['DELETE /api/record',record.DELETE],
+ ['GET /api/collection-plan',health.GET],['POST /api/collect-source',collect.POST],
+ ['GET /api/collection-failures',async()=>Response.json({failures:sqlite.prepare(
+  'SELECT id,source_id sourceId,attempted_at attemptedAt,vendor,source_label sourceLabel,source_url sourceUrl,status,reason FROM automatic_collection_failures ORDER BY attempted_at DESC LIMIT 15').all()})]
+])
+const server=createServer(async(req,res)=>{
+ res.setHeader('Cache-Control','no-store')
+ res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'")
+ res.setHeader('X-Content-Type-Options','nosniff')
+ res.setHeader('Referrer-Policy','no-referrer')
+ try{
+  if(req.headers.host!==host||((req.method!=='GET'||req.headers.origin)&&req.headers.origin!==origin)||
+   ['cross-site','same-site'].includes(req.headers['sec-fetch-site']||'')){
+   res.writeHead(403).end();return
+  }
+  const url=new URL(req.url||'/',origin)
+  if(url.origin!==origin){res.writeHead(400).end();return}
+  const file=files.get(url.pathname)
+  if(file&&req.method==='GET'){res.setHeader('Content-Type',file[0]+'; charset=utf-8');res.end(file[1]);return}
+  const handler=handlers.get(req.method+' '+url.pathname)
+  if(!handler){res.writeHead(404).end();return}
+  let size=0
+  const chunks=[]
+  for await(const chunk of req){
+   size+=chunk.length
+   if(size>2_000_000){res.writeHead(413).end();return}
+   chunks.push(chunk)
+  }
+  const response=await handler(new Request(url,{method:req.method,headers:{origin,'Content-Type':'application/json'},body:size?Buffer.concat(chunks):undefined}))
+  res.writeHead(response.status,{'Content-Type':'application/json'}).end(await response.text())
+ }catch(error){console.error(error);res.writeHead(500).end('{"error":"Local request failed"}')}
+})
+async function start(){
+ restrictOutbound()
+ await initialize()
+ server.listen(port,'127.0.0.1',()=>{
+  console.log('Open',origin,'\nSQLite',filename,'\nBackground collection',scheduled?'on':'off')
+  if(scheduled)schedule(async (_,options)=>collect.POST(new Request(origin+'/api/collect-source',{...options,body:JSON.stringify({...JSON.parse(String(options?.body)),background:true}),headers:{origin,'Content-Type':'application/json'}})))
+ })
+}
+start().catch(e=>{console.error(e);process.exitCode=1})
