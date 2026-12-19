@@ -75,10 +75,39 @@ export async function collectSource(source:any,existing:any[],fetcher:typeof fet
    result.requestsMade++;const response=await fetcher(current,{redirect:'manual',signal:AbortSignal.timeout(Math.max(1,Math.floor(Math.min(settings.requestSeconds*1000,remaining())))),headers:{Accept:'text/html,application/rss+xml,application/atom+xml,application/xml'}});
    if(response.status>=300&&response.status<400){const location=response.headers.get('location');await response.body?.cancel();if(!location)throw Error('Redirect has no destination');if(redirects===settings.maxRedirects)throw Error('Redirect limit reached');const next=new URL(location,current);if(!publicHttps(next.href)||next.hostname!==new URL(source.url).hostname)throw Error('Cross-host or unsupported redirect requires source URL review');current=next.href;continue}
    if(!response.ok){await response.body?.cancel();throw Error('HTTP '+response.status+' '+response.statusText)}
-   const length=Number(response.headers.get('content-length')||0);if(length>byteLimit||length>totalLimit-result.bytesRead){await response.body?.cancel();throw Error('Page exceeds page or total data size limit')}
-   const reader=response.body?.getReader();if(!reader)throw Error('Empty response');const chunks:Uint8Array[]=[];let bytes=0;
-   try{while(true){if(remaining()<=0)throw Error('Collection time budget reached');const {done,value}=await reader.read();if(done)break;bytes+=value.length;result.bytesRead+=value.length;if(bytes>byteLimit)throw Error('Page data size limit reached');if(result.bytesRead>totalLimit)throw Error('Total data size limit reached');chunks.push(value)}}finally{await reader.cancel().catch(()=>{})}
-   const data=new Uint8Array(bytes);let offset=0;for(const chunk of chunks){data.set(chunk,offset);offset+=chunk.length}result.pagesRead++;return parseDocument(new TextDecoder().decode(data),current,settings);
+   // Count decoded bytes. Content-Length may be missing or describe compressed data.
+   const available=totalLimit-result.bytesRead
+   const capacity=Math.min(byteLimit,available)
+   const reader=response.body?.getReader()
+   if(!reader)throw Error('Empty response')
+   const decoder=new TextDecoder()
+   let bytes=0,body='',truncated=false
+   try{
+    while(true){
+     if(remaining()<=0)throw Error('Collection time budget reached')
+     const {done,value}=await reader.read()
+     if(done)break
+     const take=Math.min(value.byteLength,capacity-bytes)
+     body+=decoder.decode(value.subarray(0,take),{stream:true})
+     bytes+=take
+     result.bytesRead+=take
+     // Look for actual overflow so an exact fit remains a complete page.
+     if(take<value.byteLength){truncated=true;break}
+    }
+   }finally{await reader.cancel().catch(()=>{})}
+   if(!truncated)body+=decoder.decode()
+   if(truncated&&capacity<byteLimit)throw Error('Total data budget reached')
+   if(!bytes)throw Error('Empty response')
+   // A cut-off HTML article is useful for discovery only. The feed parser
+   // accepts only closed item/entry elements. Never infer metadata from a prefix.
+   const page=parseDocument(body,current,truncated?{...settings,parseStructuredData:false,parseMetaTags:false}:settings)
+   if(truncated){
+    if(!/^\s*(?:<\?xml[^>]*>\s*)?<(?:rss|feed|rdf:RDF)\b/i.test(body))page.entries=[]
+    result.truncatedPages=(result.truncatedPages||0)+1
+    result.limited++
+   }
+   result.pagesRead++
+   return {...page,truncated}
   }throw Error('Redirect limit reached');
  }
  async function read(url:string){let failure:unknown;for(let attempt=0;attempt<=settings.retries;attempt++){try{return await readOnce(url)}catch(e){failure=e;if(remaining()<=0||result.bytesRead>=totalLimit||result.requestsMade>=settings.maxRequests||/HTTP 4|size limit|Redirect|unsupported/.test(String(e)))break}}throw failure}
@@ -106,6 +135,9 @@ export async function collectSource(source:any,existing:any[],fetcher:typeof fet
     const page=await read(item.url)
     candidates.push(...page.entries)
     if(settings.parseFeeds)for(const feed of page.feeds)enqueue(feed,item.depth,true)
+    if(page.truncated&&item.depth===0&&settings.parseFeeds&&!page.feeds.some(allowed)&&!page.entries.length){
+     for(const url of fallbackEndpoints(source.url).filter(allowed))enqueue(url,0)
+    }
     if(item.depth<settings.maxDepth){
      const known=new Set(page.entries.map(e=>canonical(e.url)))
      const found=[...(settings.followPagination?page.pagination:[]),...(settings.followArticleLinks?page.links:[])]
@@ -131,6 +163,7 @@ export async function collectSource(source:any,existing:any[],fetcher:typeof fet
   }
   const seen=new Set<string>();for(const entry of candidates){const key=entry.url+'|'+entry.title.toLowerCase();if(seen.has(key))continue;seen.add(key);result.entriesFound++;if(!entry.date){result.undated++;if(!settings.includeUndated)continue}else if(entry.date<result.windowStart||entry.date>result.windowEnd){result.outsideWindow++;continue}if(existing.some(r=>r.vendorId===source.vendorId&&(canonical(r.url||r.source||'')===entry.url&&String(r.title).toLowerCase()===entry.title.toLowerCase()||String(r.title).toLowerCase()===entry.title.toLowerCase()&&r.date===entry.date))){result.duplicates++;continue}if(result.signals.length>=settings.maxSignals){result.limited++;continue}result.signals.push(entry)}
   result.notes='Fetched '+result.pagesRead+' page(s), '+result.bytesRead+' bytes, using the saved per-source limits. Findings are unverified leads. '+(settings.includeUndated?'Undated leads have unknown coverage-window membership. ':'')+'Only discoverable links and enabled RSS/Atom, JSON-LD and metadata extraction methods were checked. JavaScript-only content, unstructured releases and undiscovered archive pages are not exhaustively covered.';
+  if(result.truncatedPages)result.notes+=' '+result.truncatedPages+' oversized page(s) read up to '+settings.pageSizeMB+' MB each. Only discovered links and complete feed entries were used. Coverage is partial.'
   if(!result.entriesFound)result.notes+=' No extractable entries were found; this does not establish that there were no changes.';
  }catch(e){result.status='Failed';result.errors.push(String(e instanceof Error?e.message:e).slice(0,1000));result.notes='The source could not be collected. No complete-coverage claim is made.'}
  if(result.checkpoint){

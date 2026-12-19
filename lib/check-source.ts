@@ -40,7 +40,7 @@ export async function checkSource(source:any,batch:boolean,request=fetch,timeout
    }
    if(next.status==='Skipped')break
    const combined={...next,signals:[...(total.signals||[]),...(next.signals||[])],errors:[...(total.errors||[]),...(next.errors||[])]}
-   for(const key of ['added','duplicates','pagesRead','requestsMade','bytesRead','limited','entriesFound','outsideWindow','undated'])
+   for(const key of ['truncatedPages','added','duplicates','pagesRead','requestsMade','bytesRead','limited','entriesFound','outsideWindow','undated'])
     combined[key]=(total[key]||0)+(next[key]||0)
    if(total.pagesRead&&next.status==='Failed')combined.status='Partial'
    total=combined

@@ -18,5 +18,5 @@ export function manualHealth(source:any,now=Date.now()){
  const status=active?(interrupted?'Interrupted':'Checking'):changed?'URL changed':outcome(result)
  return {status,startedAt:active?source.collectionStartedAt:null,
   last:!result||changed?null:{status:outcome(result),finishedAt:result.finishedAt,pages:result.pagesRead,added:result.added,
-   remaining:result.remaining,pass:result.pass,previousIssues:result.previousIssues,limited:result.limited,error:result.errors?.[0],windowStart:result.windowStart,windowEnd:result.windowEnd}}
+   truncatedPages:result.truncatedPages,remaining:result.remaining,pass:result.pass,previousIssues:result.previousIssues,limited:result.limited,error:result.errors?.[0],windowStart:result.windowStart,windowEnd:result.windowEnd}}
 }
