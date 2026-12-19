@@ -3,7 +3,7 @@ import {outcome} from './manual-health';
 import {alternate404,preferredUrl,fallbackEndpoints} from './source-discovery';
 import {collectionSettings,defaultCollection,type CollectionSettings} from './collection-settings';
 export type Entry={title:string;url:string;date:string;summary:string;publishedAt?:string};
-const decode=(s:string)=>s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/\s+/g,' ').trim();
+const decode=(s:string)=>s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#0*39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/\s+/g,' ').trim();
 export function publicHttps(value:string){try{const u=new URL(value),host=u.hostname.toLowerCase();return u.protocol==='https:'&&!u.username&&!u.password&&!host.includes(':')&&!/^\d+(\.\d+)*$/.test(host)&&host.includes('.')&&!/(^|\.)(localhost|local|internal|test|invalid)$/.test(host)&&!host.endsWith('.local')&&!host.endsWith('.internal')}catch{return false}}
 export const canonical=(value:string)=>{try{const u=new URL(value);u.hash='';for(const key of [...u.searchParams.keys()])if(/^utm_|^fbclid$|^gclid$/.test(key))u.searchParams.delete(key);return u.href}catch{return value}};
 const dateText=(value:string)=>{if(!value)return '';const d=new Date(value);return Number.isFinite(+d)?d.toISOString().slice(0,10):''};
@@ -29,7 +29,10 @@ export function parseDocument(body:string,url:string,settings:CollectionSettings
  for(const block of settings.parseFeeds?blocks:[]){const text=block[2],field=(tag:string)=>text.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)<\\/'+tag+'>','i'))?.[1]||'';const link=field('link')||text.match(/<link\b[^>]*href=["']([^"']+)/i)?.[1]||'';add(field('title'),decode(link),field('pubDate')||field('published')||field('updated')||field('dc:date'),field('description')||field('summary')||field('content'));}
  function walk(x:any){if(!x||typeof x!=='object')return;if(Array.isArray(x)){x.forEach(walk);return}const type=[x['@type']].flat();if(type.some((t:any)=>['Article','BlogPosting','NewsArticle','TechArticle','SocialMediaPosting'].includes(t)))add(x.headline||x.name,x.url||(typeof x.mainEntityOfPage==='string'?x.mainEntityOfPage:x.mainEntityOfPage?.['@id'])||url,x.datePublished||'',x.description||x.abstract||'');if(x['@graph'])walk(x['@graph']);if(x.itemListElement)for(const item of x.itemListElement){if(typeof item.url==='string')links.push(item.url);if(item.item?.url)links.push(item.item.url);walk(item.item)}}
  for(const script of settings.parseStructuredData?body.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi):[])try{walk(JSON.parse(script[1]))}catch{}
- const published=meta(body,['article:published_time','datePublished','date','pubdate']);if(settings.parseMetaTags&&published){const title=meta(body,['og:title'])||decode(body.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||'');add(title,url,published,meta(body,['description','og:description']));}
+ const ibmBulletin=/^https:\/\/www\.ibm\.com\/support\/pages\//.test(url);
+ const published=meta(body,['article:published_time','datePublished','date','pubdate'])||
+  (ibmBulletin?meta(body,['dcterms.date']):'');
+ if(settings.parseMetaTags&&published){const title=meta(body,['og:title'])||decode(body.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||'');add(title,url,published,meta(body,['description','og:description']));}
  // Fall back to the article's own heading and visible publication date, never archive cards.
  const articlePath=/\/(?:newsroom\/(?:press-releases|articles)|blog|news|releases?|announcements?|articles)\/[^/]+\/?$/.test(new URL(url).pathname);
  if(settings.parseMetaTags&&articlePath&&!entries.length){
@@ -181,7 +184,7 @@ export async function collectSource(source:any,existing:any[],fetcher:typeof fet
      visited.delete(canonical(item.url));queue.unshift(item);break
     }
     result.errors.push(item.url.slice(0,500)+': '+reason.slice(0,500))
-    if(!resume&&attempted===1)for(const url of fallbackEndpoints(source.url))enqueue(url,0)
+    if(item.url===source.url||(!resume&&attempted===1))for(const url of fallbackEndpoints(source.url))enqueue(url,0)
    }
   }
   if(result.omitted)result.errors.push(result.omitted+' links exceeded the crawl size or URL length limit')

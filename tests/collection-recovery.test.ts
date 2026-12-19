@@ -69,7 +69,7 @@ test('documentation indexes discover same-product HTML release notes without unr
 
 test('IBM and NetIQ fallbacks use identified publisher pages rather than generic nonexistent feeds',async()=>{
  const {fallbackEndpoints}=await import('../lib/source-discovery');
- assert.deepEqual(fallbackEndpoints('https://www.ibm.com/docs/en/security-verify?topic=verify-whats-new'),['https://www.ibm.com/support/pages/node/7299378']);
+ assert.deepEqual(fallbackEndpoints('https://www.ibm.com/docs/en/security-verify?topic=verify-whats-new'),['https://www.ibm.com/support/pages/node/7299378','https://www.ibm.com/support/pages/node/7297500']);
  assert.deepEqual(fallbackEndpoints('https://www.netiq.com/documentation/'),['https://www.netiq.com/documentation/identity-manager-4.10/']);
 });
 
@@ -81,4 +81,19 @@ test('document research sections preserve the release heading and its publicatio
  const {documentChunks}=await import('../lib/document-chunks');
  const text=documentChunks('<main><article><header><h1>Release 38.6.4</h1><time datetime=2026-12-11>December 11, 2026</time></header><p>Release content</p></article></main>');
  assert.match(text[0],/Release 38.6.4/);assert.match(text[0],/December 11, 2026/);
+});
+
+test('IBM Verify 403 retains the gap and collects dated support bulletins within the window',async()=>{
+ const {collectSource}=await import('../lib/manual-collection');
+ const url='https://www.ibm.com/docs/en/security-verify?topic=verify-whats-new';
+ const result=await collectSource({id:'ibm',url,collection:{lookbackDays:30}},[],async input=>{
+  if(String(input)===url)return new Response(null,{status:403,statusText:'Forbidden'});
+  const date=String(input).endsWith('7299378')?'2026-12-04':'2026-11-19';
+  return new Response(`<meta name="dcterms.date" content="${date}"><h1>What&#039;s new for IBM Verify</h1>`);
+ },new Date('2026-12-30'));
+ assert.match(result.errors[0],/HTTP 403 Forbidden/);
+ assert.equal(result.entriesFound,2);
+ assert.equal(result.signals.length,1);
+ assert.equal(result.signals[0].title,"What's new for IBM Verify");
+ assert.equal(result.signals[0].date,'2026-12-04');
 });

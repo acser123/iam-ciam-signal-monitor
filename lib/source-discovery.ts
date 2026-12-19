@@ -1,6 +1,6 @@
 // Alternate discovery pages, never substitutes for individual article content.
 const publishers:Record<string,string[]> = {
- 'www.ibm.com':['/support/pages/node/7299378'],
+
  'fusionauth.io':['/docs/releases.xml','/blog/feed.xml','/sitemap.xml'],
  'www.ory.com':['/blog','/blog/category/company-news'],
  'changelog.ory.com':['/feed.rss'],
@@ -33,6 +33,10 @@ const publishers:Record<string,string[]> = {
 
 export function fallbackEndpoints(sourceUrl:string){
  const u=new URL(sourceUrl);
+ // IBM publishes Verify SaaS monthly bulletins separately from its docs index.
+ if(u.hostname==='www.ibm.com'&&u.pathname==='/docs/en/security-verify'&&u.searchParams.get('topic')==='verify-whats-new'){
+  return ['7299378','7297500'].map(id=>u.origin+'/support/pages/node/'+id);
+ }
  const repo=u.pathname.match(/^\/([^/]+\/[^/]+)\/releases\/?$/);
  const paths=u.hostname==='github.com'?(repo?['/'+repo[1]+'/releases.atom','/'+repo[1]+'/tags.atom']:[]):
   u.hostname==='www.netiq.com'?[u.pathname==='/documentation/identity-manager-4.10/'?'/documentation/identity-manager-49/':'/documentation/identity-manager-4.10/']:
