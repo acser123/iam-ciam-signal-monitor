@@ -36,10 +36,10 @@ export async function checkSource(source:any,batch:boolean,request=fetch,timeout
   for(let i=1;i<3&&total.remaining&&!stop();i++){
    let next
    try{next=await pass()}catch(error){
-    return {...total,status:'Partial',remaining:undefined,errors:[...(total.errors||[]),String(error)],notes:'Continuation interrupted. Check collection health for the last saved queue.'}
+    return {...total,finishedAt:new Date().toISOString(),status:'Partial',remaining:undefined,errors:[...(total.errors||[]),String(error)],notes:'Continuation interrupted. Check collection health for the last saved queue.'}
    }
    if(next.status==='Skipped')break
-   const combined={...next,signals:[...(total.signals||[]),...(next.signals||[])],errors:[...(total.errors||[]),...(next.errors||[])]}
+   const combined={...next,startedAt:first.startedAt,signals:[...(total.signals||[]),...(next.signals||[])],errors:[...(total.errors||[]),...(next.errors||[])]}
    for(const key of ['truncatedPages','added','duplicates','pagesRead','requestsMade','bytesRead','limited','entriesFound','outsideWindow','undated'])
     combined[key]=(total[key]||0)+(next[key]||0)
    if(total.pagesRead&&next.status==='Failed')combined.status='Partial'

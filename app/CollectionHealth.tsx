@@ -1,7 +1,7 @@
 'use client'
 import {useEffect,useState} from 'react'
 
-const time=(x:string)=>x?new Date(x).toLocaleString():'—'
+import {timestamp as time,attemptTime} from '../lib/attempt-time'
 export default function CollectionHealth({sources}:{sources:any[]}){
  const [data,setData]=useState<any>(null),[error,setError]=useState(''),[revision,refresh]=useState(0)
  useEffect(()=>{
@@ -40,7 +40,7 @@ export default function CollectionHealth({sources}:{sources:any[]}){
     const h=s.health,m=h.manual,r=m.last
     return <tr key={s.id}>
      <td style={{overflowWrap:'anywhere'}}><b>{s.vendor}</b><br/><a href={s.url} target="_blank" rel="noreferrer">{s.url}</a><br/>{s.label}</td>
-     <td><b>{m.status}</b><br/>{m.startedAt?'Started '+time(m.startedAt):time(r?.finishedAt)}</td>
+     <td><b>{m.status}</b><br/>{m.startedAt?'Started '+time(m.startedAt):attemptTime(r)}</td>
      <td>{r?<>{m.startedAt&&<div>Previous · {r.status} · {time(r.finishedAt)}</div>}{r.pages} pages · {r.added} new signals<br/>{r.windowStart} – {r.windowEnd}
       {r.pass>1&&<div>Pass {r.pass}</div>}{r.remaining>0&&<div>{r.remaining} links queued for next pass</div>}{r.previousIssues>0&&<div>{r.previousIssues} earlier issues or limits</div>}{r.truncatedPages>0&&<div>{r.truncatedPages} oversized · partial page scan</div>}{r.limited>0&&<div>{r.limited} limited</div>}{r.error&&<details><summary>Check error</summary><p style={{overflowWrap:'anywhere'}}>{r.error}</p></details>}</>:'No result for this URL'}</td>
      <td>{s.enabled===false?'Paused':s.scheduleLabel}</td>

@@ -1,4 +1,5 @@
 'use client';
+import {attemptTime} from '../lib/attempt-time';
 import {useRef,useState} from 'react';
 import {RefreshCw} from 'lucide-react';
 import {checkSource} from '../lib/check-source'
@@ -38,7 +39,7 @@ export default function CollectAllSourcesButton({sources,onComplete}:{sources:an
    {done.reduce((sum,r)=>sum+(r.added||0),0)} new signals · {done.filter(r=>r.remaining>0).length} with links queued · {done.filter(r=>r.status==='Partial').length} partial · {done.filter(r=>r.status==='Failed').length} failed · {done.filter(r=>r.status==='Skipped').length} already running{!running&&done.length<total&&' · '+(total-done.length)+' not started'}</div>
    <ol aria-label="Collection attempts">{results.slice().reverse().map(r=><li key={r.source.id}>
     <b>{r.source.vendor}</b> · <a href={r.source.url} target="_blank" rel="noreferrer">{r.source.url}</a>
-    <div>{r.source.label} · <strong>{r.pending?'Checking…':r.status}</strong>{!!r.truncatedPages&&' · '+r.truncatedPages+' oversized pages scanned in part'}{!!r.remaining&&' · '+r.remaining+' links queued'}{r.status==='Skipped'?' · '+r.notes:!r.pending&&<> · {r.added||0} new signals · {r.duplicates||0} duplicates</>}</div>
+    <div className="small-text muted">{attemptTime(r)}</div><div>{r.source.label} · <strong>{r.pending?'Checking…':r.status}</strong>{!!r.truncatedPages&&' · '+r.truncatedPages+' oversized pages scanned in part'}{!!r.remaining&&' · '+r.remaining+' links queued'}{r.status==='Skipped'?' · '+r.notes:!r.pending&&<> · {r.added||0} new signals · {r.duplicates||0} duplicates</>}</div>
     {!!r.errors?.length&&<div className="warning">{r.errors.join(' · ')}</div>}
    </li>)}</ol>
   </>}

@@ -15,10 +15,10 @@ export function schedule(invoke:typeof fetch){
     if(result.pending)return
     const s=sources[i]
     const vendor=s.vendor||s.vendorId.replace(/^vendor-/,'')
-    console.log(vendor,s.url,result.status,result.added||0,'new signals')
+    console.log(vendor,s.url,result.startedAt,result.status,result.added||0,'new signals')
     if(result.status==='Failed'||result.errors?.length){
      sqlite.prepare('INSERT INTO automatic_collection_failures(id,source_id,attempted_at,vendor,source_label,source_url,status,reason) VALUES(?,?,?,?,?,?,?,?)')
-      .run(crypto.randomUUID(),s.id,new Date().toISOString(),vendor,s.label||s.url,s.url,result.status,result.errors?.join(' · ')||result.notes||'Check failed')
+      .run(crypto.randomUUID(),s.id,result.startedAt,vendor,s.label||s.url,s.url,result.status,result.errors?.join(' · ')||result.notes||'Check failed')
     }
    })
   }catch(error){console.error('Scheduled check failed',error)}

@@ -50,6 +50,9 @@ try{
   const source=result.records.find(r=>r.id===edited.id)
   assert.equal(source.label,edited.label)
   if(result.records.some(r=>r.kind==='run'&&r.title?.startsWith('Background collection'))){
+   const run=result.records.find(r=>r.kind==='run'&&r.title?.startsWith('Background collection'))
+   assert.ok(Date.parse(run.result.startedAt)<=Date.parse(run.result.finishedAt))
+   assert.equal(run.result.startedAt,source.lastCollection.startedAt)
    assert.equal(source.lastCollection.added,1)
    assert.equal(result.records.filter(r=>r.title==='Standalone smoke test lead').length,1)
    assert.equal(result.records.filter(r=>r.kind==='source').length,56)
