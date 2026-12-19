@@ -18,7 +18,7 @@ export default function CollectAllSourcesButton({sources,onComplete}:{sources:an
   setRunning(true)
   setTotal(queue.length)
   try{
-   await runQueue(queue,()=>stop.current,source=>checkSource(source,true),(index,result)=>setResults(old=>{
+   await runQueue(queue,()=>stop.current,source=>checkSource(source,true,fetch,undefined,()=>stop.current),(index,result)=>setResults(old=>{
     const next=old.slice()
     next[index]={source:queue[index],...result}
     return next
@@ -31,14 +31,14 @@ export default function CollectAllSourcesButton({sources,onComplete}:{sources:an
    {enabled.length<sources.length&&<button disabled={running||!enabled.length} onClick={()=>collect(enabled)}>Enabled only ({enabled.length})</button>}
    {running&&<button disabled={stopped} onClick={()=>{stop.current=true;setStopped(true)}}>Stop after current requests</button>}
   </div>
-  <p>Checks all vendors regardless of filters{enabled.length<sources.length?', including paused sources for this run only':''}. Pending reviews do not pause collection. Active checks continue separately. New signals appear as unverified leads. Keep this page open until collection finishes.</p>
+  <p>Checks all vendors regardless of filters{enabled.length<sources.length?', including paused sources for this run only':''}. Each source gets up to three passes. Remaining links resume on the next check. Active checks continue separately. New signals appear as unverified leads. Keep this page open until collection finishes.</p>
   {total>0&&<>
    <div role="status"><strong>{running?(stopped?'Stopping':'Collecting'):done.length===total?'Finished':'Stopped'} · {done.length} of {total} processed · {percent}%</strong>
    <progress aria-label="Collection progress" value={done.length} max={total}/>
-   {done.reduce((sum,r)=>sum+(r.added||0),0)} new signals · {done.filter(r=>r.status==='Partial').length} partial · {done.filter(r=>r.status==='Failed').length} failed · {done.filter(r=>r.status==='Skipped').length} already running{!running&&done.length<total&&' · '+(total-done.length)+' not started'}</div>
+   {done.reduce((sum,r)=>sum+(r.added||0),0)} new signals · {done.filter(r=>r.remaining>0).length} with links queued · {done.filter(r=>r.status==='Partial').length} partial · {done.filter(r=>r.status==='Failed').length} failed · {done.filter(r=>r.status==='Skipped').length} already running{!running&&done.length<total&&' · '+(total-done.length)+' not started'}</div>
    <ol aria-label="Collection attempts">{results.slice().reverse().map(r=><li key={r.source.id}>
     <b>{r.source.vendor}</b> · <a href={r.source.url} target="_blank" rel="noreferrer">{r.source.url}</a>
-    <div>{r.source.label} · <strong>{r.pending?'Checking…':r.status}</strong>{r.status==='Skipped'?' · '+r.notes:!r.pending&&<> · {r.added||0} new signals · {r.duplicates||0} duplicates</>}</div>
+    <div>{r.source.label} · <strong>{r.pending?'Checking…':r.status}</strong>{!!r.remaining&&' · '+r.remaining+' links queued'}{r.status==='Skipped'?' · '+r.notes:!r.pending&&<> · {r.added||0} new signals · {r.duplicates||0} duplicates</>}</div>
     {!!r.errors?.length&&<div className="warning">{r.errors.join(' · ')}</div>}
    </li>)}</ol>
   </>}

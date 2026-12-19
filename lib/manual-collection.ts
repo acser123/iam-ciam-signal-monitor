@@ -56,10 +56,16 @@ export function parseDocument(body:string,url:string,settings:CollectionSettings
  for(const a of body.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)){if(/^(next(?: page)?|older(?: posts| entries)?|load more|[›»→])$/i.test(decode(a[2])))try{pagination.push(new URL(a[1],url).href)}catch{}}
  return {entries,feeds:feeds.filter(publicHttps),pagination:[...new Set(pagination.filter(publicHttps).map(canonical))],links:[...new Set(links.filter(publicHttps).map(canonical))].sort((a,b)=>Number(!headingLinks.has(a))-Number(!headingLinks.has(b))||Number(!/\/newsroom\/(press-releases|articles)\//.test(a))-Number(!/\/newsroom\/(press-releases|articles)\//.test(b))),feed:blocks.length>0||(entries.length>0&&origin.hostname==='auth0.com'&&origin.pathname.replace(/\/$/,'')==='/changelog')};
 }
-export async function collectSource(source:any,existing:any[],fetcher:typeof fetch=fetch,now=new Date()){
+type PageTask={url:string,depth:number}
+export type Cursor={key:string,queue:PageTask[],visited:string[],pass:number,windowStart:string,windowEnd:string,issues:number}
+export async function collectSource(source:any,existing:any[],fetcher:typeof fetch=fetch,now=new Date(),saved?:Cursor){
  const settings=collectionSettings(source),startedAt=now.toISOString(),cutoff=new Date(+now-settings.lookbackDays*86400000).toISOString().slice(0,10),end=now.toISOString().slice(0,10);
  const result:any={startedAt,finishedAt:'',status:'Partial',sourceId:source.id,sourceUrl:source.url,windowStart:cutoff,windowEnd:end,settings,pagesRead:0,requestsMade:0,bytesRead:0,entriesFound:0,added:0,duplicates:0,outsideWindow:0,undated:0,limited:0,errors:[] as string[],signals:[] as any[],notes:''};
- const candidates:Entry[]=[];const visited=new Set<string>();const deadline=Date.now()+settings.budgetSeconds*1000,byteLimit=Math.floor(settings.pageSizeMB*1000000),totalLimit=Math.floor(settings.totalSizeMB*1000000);
+ const key=JSON.stringify([source.url,source.vendorId,settings])
+ const resume=saved?.key===key?saved:undefined
+ result.pass=(resume?.pass||0)+1
+ if(resume){result.windowStart=resume.windowStart;result.windowEnd=resume.windowEnd}
+ const candidates:Entry[]=[];const visited=new Set<string>(resume?.visited);const deadline=Date.now()+settings.budgetSeconds*1000,byteLimit=Math.floor(settings.pageSizeMB*1000000),totalLimit=Math.floor(settings.totalSizeMB*1000000);
  const remaining=()=>deadline-Date.now();
  async function readOnce(url:string){
   if(!publicHttps(url))throw Error('Only public HTTPS source URLs are supported');let current=url;
@@ -82,17 +88,54 @@ export async function collectSource(source:any,existing:any[],fetcher:typeof fet
   // Traverse the publisher's main blog as an additional discovery index.
   const queue=[...(new URL(source.url).hostname==='fusionauth.io'&&new URL(source.url).pathname==='/docs/release-notes'?[{url:'https://fusionauth.io/docs/releases.xml',depth:0}]:[]),{url:source.url,depth:0}];
   if(new URL(source.url).hostname==='www.ory.com'&&new URL(source.url).pathname.replace(/\/$/,'')==='/blog/category/company-news')queue.push({url:'https://www.ory.com/blog',depth:0});
+  if(resume)queue.splice(0,queue.length,...resume.queue)
+  const pending=new Set(queue.map(x=>canonical(x.url)))
+  function enqueue(url:string,depth:number,first=false){
+   const id=canonical(url)
+   if(!allowed(url)||visited.has(id)||pending.has(id))return
+   if(pending.size+visited.size>=500||url.length>2048){result.omitted=(result.omitted||0)+1;return}
+   pending.add(id)
+   if(first)queue.unshift({url,depth});else queue.push({url,depth})
+  }
   let attempted=0;
   while(queue.length&&attempted<settings.maxPages){
-   if(remaining()<=0||result.bytesRead>=totalLimit||result.requestsMade>=settings.maxRequests){result.errors.push('Collection time or total data budget reached');break}
-   const item=queue.shift()!;if(visited.has(canonical(item.url)))continue;visited.add(canonical(item.url));attempted++;
-   try{const page=await read(item.url);candidates.push(...page.entries);for(const feed of settings.parseFeeds?page.feeds:[])if(allowed(feed)&&!visited.has(canonical(feed)))queue.unshift({url:feed,depth:item.depth});if(item.depth<settings.maxDepth){const found=[...(settings.followPagination?page.pagination:[]),...(settings.followArticleLinks?page.links:[])];for(const url of found.filter(allowed)){if(!visited.has(canonical(url))&&!queue.some(x=>canonical(x.url)===canonical(url))&&!page.entries.some(e=>e.url===canonical(url)))queue.push({url,depth:item.depth+1})}}}
-   catch(e){result.errors.push(item.url.slice(0,500)+': '+String(e instanceof Error?e.message:e).slice(0,500));if(attempted===1){result.status='Partial';for(const url of fallbackEndpoints(source.url).filter(allowed))if(!visited.has(canonical(url)))queue.push({url,depth:0})}}
+   if(remaining()<=0||result.bytesRead>=totalLimit||result.requestsMade>=settings.maxRequests){break}
+   const item=queue.shift()!;pending.delete(canonical(item.url));if(visited.has(canonical(item.url)))continue;visited.add(canonical(item.url));attempted++;
+   const before=result.bytesRead,requests=result.requestsMade
+   try{
+    const page=await read(item.url)
+    candidates.push(...page.entries)
+    if(settings.parseFeeds)for(const feed of page.feeds)enqueue(feed,item.depth,true)
+    if(item.depth<settings.maxDepth){
+     const known=new Set(page.entries.map(e=>canonical(e.url)))
+     const found=[...(settings.followPagination?page.pagination:[]),...(settings.followArticleLinks?page.links:[])]
+     for(const url of found)if(!known.has(canonical(url)))enqueue(url,item.depth+1)
+    }
+   }catch(e){
+    const reason=String(e instanceof Error?e.message:e)
+    // Retry an interrupted page once it can use a full pass. A page that
+    // fails with a fresh budget is recorded and cannot stall the queue.
+    if(attempted>1&&((before>0&&/total data|total size/i.test(reason))||(requests>0&&/request count limit/i.test(reason))||remaining()<=0)){
+     visited.delete(canonical(item.url));queue.unshift(item);break
+    }
+    result.errors.push(item.url.slice(0,500)+': '+reason.slice(0,500))
+    if(!resume&&attempted===1)for(const url of fallbackEndpoints(source.url))enqueue(url,0)
+   }
   }
-  if(queue.length){result.limited+=queue.length;result.errors.push('Page, depth or collection budget prevented checking all discovered links')}
-  const seen=new Set<string>();for(const entry of candidates){const key=entry.url+'|'+entry.title.toLowerCase();if(seen.has(key))continue;seen.add(key);result.entriesFound++;if(!entry.date){result.undated++;if(!settings.includeUndated)continue}else if(entry.date<cutoff||entry.date>end){result.outsideWindow++;continue}if(existing.some(r=>r.vendorId===source.vendorId&&(canonical(r.url||r.source||'')===entry.url&&String(r.title).toLowerCase()===entry.title.toLowerCase()||String(r.title).toLowerCase()===entry.title.toLowerCase()&&r.date===entry.date))){result.duplicates++;continue}if(result.signals.length>=settings.maxSignals){result.limited++;continue}result.signals.push(entry)}
+  if(result.omitted)result.errors.push(result.omitted+' links exceeded the crawl size or URL length limit')
+  result.remaining=queue.length
+  result.previousIssues=resume?.issues||0
+  if(queue.length){
+   result.checkpoint={key,queue,visited:[...visited],pass:result.pass,windowStart:result.windowStart,windowEnd:result.windowEnd,issues:result.previousIssues}
+   result.pauseReason=remaining()<=0?'time':result.requestsMade>=settings.maxRequests?'requests':attempted>=settings.maxPages?'pages':'data'
+  }
+  const seen=new Set<string>();for(const entry of candidates){const key=entry.url+'|'+entry.title.toLowerCase();if(seen.has(key))continue;seen.add(key);result.entriesFound++;if(!entry.date){result.undated++;if(!settings.includeUndated)continue}else if(entry.date<result.windowStart||entry.date>result.windowEnd){result.outsideWindow++;continue}if(existing.some(r=>r.vendorId===source.vendorId&&(canonical(r.url||r.source||'')===entry.url&&String(r.title).toLowerCase()===entry.title.toLowerCase()||String(r.title).toLowerCase()===entry.title.toLowerCase()&&r.date===entry.date))){result.duplicates++;continue}if(result.signals.length>=settings.maxSignals){result.limited++;continue}result.signals.push(entry)}
   result.notes='Fetched '+result.pagesRead+' page(s), '+result.bytesRead+' bytes, using the saved per-source limits. Findings are unverified leads. '+(settings.includeUndated?'Undated leads have unknown coverage-window membership. ':'')+'Only discoverable links and enabled RSS/Atom, JSON-LD and metadata extraction methods were checked. JavaScript-only content, unstructured releases and undiscovered archive pages are not exhaustively covered.';
   if(!result.entriesFound)result.notes+=' No extractable entries were found; this does not establish that there were no changes.';
  }catch(e){result.status='Failed';result.errors.push(String(e instanceof Error?e.message:e).slice(0,1000));result.notes='The source could not be collected. No complete-coverage claim is made.'}
+ if(result.checkpoint){
+  result.checkpoint.issues+=result.errors.length+result.limited
+  result.notes+=' '+result.remaining+' links queued for the next pass.'
+ }
  result.status=outcome(result);result.finishedAt=new Date().toISOString();return result;
 }

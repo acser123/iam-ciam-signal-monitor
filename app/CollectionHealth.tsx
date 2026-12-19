@@ -30,7 +30,7 @@ export default function CollectionHealth({sources}:{sources:any[]}){
   <p className="source-intro">{data?'Last refreshed '+time(data.generatedAt):'Loading health records…'} · Updates every 10 seconds while visible. Retrieved means the check finished within its limits. Reviewed coverage requires a separate scheduled review.</p>
   {error&&<p role="alert" className="warning">{error}</p>}
   {data&&<>
-   <p className="source-intro"><b>{rows.length} sources</b> · {['Checking','Retrieved','Partial','Failed','Interrupted','Not checked','URL changed','Unknown'].map(status=>{
+   <p className="source-intro"><b>{rows.length} sources</b> · {['Checking','Queued','Retrieved','Partial','Failed','Interrupted','Not checked','URL changed','Unknown'].map(status=>{
     const count=rows.filter(s=>s.health.manual.status===status).length
     return count?count+' '+status.toLowerCase():''
    }).filter(Boolean).join(' · ')}</p>
@@ -42,7 +42,7 @@ export default function CollectionHealth({sources}:{sources:any[]}){
      <td style={{overflowWrap:'anywhere'}}><b>{s.vendor}</b><br/><a href={s.url} target="_blank" rel="noreferrer">{s.url}</a><br/>{s.label}</td>
      <td><b>{m.status}</b><br/>{m.startedAt?'Started '+time(m.startedAt):time(r?.finishedAt)}</td>
      <td>{r?<>{m.startedAt&&<div>Previous · {r.status} · {time(r.finishedAt)}</div>}{r.pages} pages · {r.added} new signals<br/>{r.windowStart} – {r.windowEnd}
-      {r.limited>0&&<div>{r.limited} limited</div>}{r.error&&<details><summary>Check error</summary><p style={{overflowWrap:'anywhere'}}>{r.error}</p></details>}</>:'No result for this URL'}</td>
+      {r.pass>1&&<div>Pass {r.pass}</div>}{r.remaining>0&&<div>{r.remaining} links queued for next pass</div>}{r.previousIssues>0&&<div>{r.previousIssues} earlier issues or limits</div>}{r.limited>0&&<div>{r.limited} limited</div>}{r.error&&<details><summary>Check error</summary><p style={{overflowWrap:'anywhere'}}>{r.error}</p></details>}</>:'No result for this URL'}</td>
      <td>{s.enabled===false?'Paused':s.polling.frequency==='manual'?'Manual only':<>{h.currentPeriodState.replaceAll('_',' ')}<br/>{h.periodLabel}<br/>{h.retrieval} {h.review}{h.stale&&' · Stalled'}</>}
       {h.lastSuccessfulCoverageEnd&&<div>Reviewed until {time(h.lastSuccessfulCoverageEnd)} (exclusive)</div>}</td>
      <td>{h.gapCount} gaps · {h.backlog.length} unfinished periods{h.backlog.length>0&&<details><summary>Show coverage gaps</summary>{h.backlog.map((j:any)=><p key={j.id}>{j.coverageLabel} · {j.state} · {j.pendingReview} awaiting review, {j.heldCandidates||0} held for research, {j.pendingPages} queued. {j.gaps.slice(0,3).map((g:any)=>g.reason).join(' · ')}</p>)}</details>}</td>

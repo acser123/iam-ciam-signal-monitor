@@ -50,6 +50,13 @@
       "when": 1795122748079,
       "tag": "0006_research_imports",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1795122748080,
+      "tag": "0007_manual_cursors",
+      "breakpoints": true
     }
   ]
 }
