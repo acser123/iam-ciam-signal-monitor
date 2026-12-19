@@ -41,3 +41,7 @@ If the port is occupied, set `PORT` before starting. Use `$env:PORT="4174"` in P
 - `npm run build` bundles the React app and Node server. Run `node dist/server.cjs` from the repository root to use an existing build.
 
 For Git-based updates, back up your data, then run `git pull --ff-only`, `npm ci` and `npm start`. See [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for the architecture and history.
+
+## Publisher redirects
+
+The collector follows HTTPS redirects on the original host, its www equivalent and the known WSO2 moves to Choreo Labs. For another verified publisher move, open Sources, edit the source and enter the exact destination hostname under **Additional trusted redirect hostname**. For example, enter `news.vendor.com` without a scheme, port or path. The permission also covers discovered feeds and links there. Save and run a fresh check. Leave the field blank for unknown destinations. Private addresses, credentials, port changes and HTTP downgrades remain blocked.

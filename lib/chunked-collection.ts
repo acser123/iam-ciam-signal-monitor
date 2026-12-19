@@ -1,3 +1,4 @@
+import {trustedDestination} from './redirects'
 import {fallbackEndpoints,sitemapDiscovery} from './source-discovery';
 import {documentChunks} from './document-chunks';
 import {collectionSettings} from './collection-settings';
@@ -20,7 +21,7 @@ export function restoreCandidates(job:Job,ids:string[]){
  job.held=(job.held||[]).filter(c=>!selected.has(c.id));
  job.gaps=job.gaps.filter(g=>!held.some(c=>g.reason.startsWith('Candidate '+c.id+' requires research:')));return jobState(job);
 }
-const allowed=(url:string,source:any,settings:ReturnType<typeof collectionSettings>)=>{try{const u=new URL(url);return publicHttps(url)&&u.hostname===new URL(source.url).hostname&&(!settings.includePath||u.pathname.includes(settings.includePath))&&(!settings.excludePath||!u.pathname.includes(settings.excludePath))}catch{return false}};
+const allowed=(url:string,source:any,settings:ReturnType<typeof collectionSettings>)=>{try{const u=new URL(url);return publicHttps(url)&&trustedDestination(source.url,u,settings.redirectHost)&&(!settings.includePath||u.pathname.includes(settings.includePath))&&(!settings.excludePath||!u.pathname.includes(settings.excludePath))}catch{return false}};
 async function entryId(e:Entry){const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(e.url+'|'+e.title+'|'+e.date));return Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,32)}
 // Date-only publisher metadata belongs to a calendar day in the supplied Eastern interval.
 export function inWindow(date:string,job:Job,publishedAt?:string){if(publishedAt&&/T\d{2}:/.test(publishedAt)&&/(?:Z|[+-]\d{2}:?\d{2})$/i.test(publishedAt)){const instant=Date.parse(publishedAt);if(Number.isFinite(instant))return instant>=Date.parse(job.coverageStart)&&instant<Date.parse(job.coverageEnd)}const easternDay=(value:string)=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));return date>=easternDay(job.coverageStart)&&date<easternDay(job.coverageEnd)}

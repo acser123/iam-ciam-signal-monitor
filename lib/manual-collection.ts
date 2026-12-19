@@ -1,3 +1,4 @@
+import {trustedDestination} from './redirects'
 import {outcome} from './manual-health';
 import {fallbackEndpoints} from './source-discovery';
 import {collectionSettings,defaultCollection,type CollectionSettings} from './collection-settings';
@@ -69,11 +70,28 @@ export async function collectSource(source:any,existing:any[],fetcher:typeof fet
  const remaining=()=>deadline-Date.now();
  async function readOnce(url:string){
   if(!publicHttps(url))throw Error('Only public HTTPS source URLs are supported');let current=url;
+  const chain=new Set([new URL(current).href])
   for(let redirects=0;redirects<=settings.maxRedirects;redirects++){
    if(remaining()<=0)throw Error('Collection time budget reached');if(result.requestsMade>=settings.maxRequests)throw Error('HTTP request count limit reached');
    if(result.bytesRead>=totalLimit)throw Error('Total data budget reached');
    result.requestsMade++;const response=await fetcher(current,{redirect:'manual',signal:AbortSignal.timeout(Math.max(1,Math.floor(Math.min(settings.requestSeconds*1000,remaining())))),headers:{Accept:'text/html,application/rss+xml,application/atom+xml,application/xml'}});
-   if(response.status>=300&&response.status<400){const location=response.headers.get('location');await response.body?.cancel();if(!location)throw Error('Redirect has no destination');if(redirects===settings.maxRedirects)throw Error('Redirect limit reached');const next=new URL(location,current);if(!publicHttps(next.href)||next.hostname!==new URL(source.url).hostname)throw Error('Cross-host or unsupported redirect requires source URL review');current=next.href;continue}
+   if(response.status>=300&&response.status<400){
+    const location=response.headers.get('location')
+    await response.body?.cancel()
+    if(!location)throw Error('Redirect has no destination')
+    if(redirects===settings.maxRedirects)throw Error('Redirect limit reached')
+    let next:URL
+    try{next=new URL(location,current)}catch{throw Error('Redirect has an invalid destination')}
+    next.hash=''
+    if(!publicHttps(next.href)||next.port!==new URL(source.url).port)
+     throw Error('Redirect blocked. A public HTTPS destination without credentials or port changes is required.')
+    if(!trustedDestination(source.url,next,settings.redirectHost))
+     throw Error('Redirect blocked from '+new URL(current).hostname+' to '+next.hostname+'. Verify the publisher before adding its hostname in source settings.')
+    if(chain.has(next.href))throw Error('Redirect loop at '+next.hostname)
+    chain.add(next.href)
+    current=next.href
+    continue
+   }
    if(!response.ok){await response.body?.cancel();throw Error('HTTP '+response.status+' '+response.statusText)}
    // Count decoded bytes. Content-Length may be missing or describe compressed data.
    const available=totalLimit-result.bytesRead
@@ -107,11 +125,11 @@ export async function collectSource(source:any,existing:any[],fetcher:typeof fet
     result.limited++
    }
    result.pagesRead++
-   return {...page,truncated}
+   return {...page,truncated,finalUrl:current}
   }throw Error('Redirect limit reached');
  }
  async function read(url:string){let failure:unknown;for(let attempt=0;attempt<=settings.retries;attempt++){try{return await readOnce(url)}catch(e){failure=e;if(remaining()<=0||result.bytesRead>=totalLimit||result.requestsMade>=settings.maxRequests||/HTTP 4|size limit|Redirect|unsupported/.test(String(e)))break}}throw failure}
- const allowed=(url:string)=>{try{const u=new URL(url);return publicHttps(url)&&u.hostname===new URL(source.url).hostname&&(!settings.includePath||u.pathname.includes(settings.includePath))&&(!settings.excludePath||!u.pathname.includes(settings.excludePath))}catch{return false}};
+ const allowed=(url:string)=>{try{const u=new URL(url);return publicHttps(url)&&trustedDestination(source.url,u,settings.redirectHost)&&(!settings.includePath||u.pathname.includes(settings.includePath))&&(!settings.excludePath||!u.pathname.includes(settings.excludePath))}catch{return false}};
  try{
   // Ory's legacy company-news category omits newer Press Release posts.
   // Traverse the publisher's main blog as an additional discovery index.
@@ -133,6 +151,7 @@ export async function collectSource(source:any,existing:any[],fetcher:typeof fet
    const before=result.bytesRead,requests=result.requestsMade
    try{
     const page=await read(item.url)
+    visited.add(canonical(page.finalUrl))
     candidates.push(...page.entries)
     if(settings.parseFeeds)for(const feed of page.feeds)enqueue(feed,item.depth,true)
     if(page.truncated&&item.depth===0&&settings.parseFeeds&&!page.feeds.some(allowed)&&!page.entries.length){
@@ -155,6 +174,7 @@ export async function collectSource(source:any,existing:any[],fetcher:typeof fet
    }
   }
   if(result.omitted)result.errors.push(result.omitted+' links exceeded the crawl size or URL length limit')
+  for(let i=queue.length-1;i>=0;i--)if(visited.has(canonical(queue[i].url)))queue.splice(i,1)
   result.remaining=queue.length
   result.previousIssues=resume?.issues||0
   if(queue.length){
