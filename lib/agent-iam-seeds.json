@@ -1,0 +1,117 @@
+{
+  "records": [
+    {
+      "id": "entra-agent-id-preview-20250519",
+      "vendor": "Microsoft Entra External ID",
+      "title": "Entra Agent ID introduces agent inventory in public preview",
+      "date": "2025-05-19",
+      "area": "IAM for AI agents",
+      "type": "New capability",
+      "status": "Tentative",
+      "impact": "High",
+      "what": "Microsoft announced visibility of agents created in Copilot Studio and Azure AI Foundry in Entra. Additional access controls and governance were roadmap items at this announcement. This is an Entra portfolio signal, not evidence of External ID SKU entitlement.",
+      "comparison": "Analyst assessment: announcement evidence does not establish feature parity; validate scope and enforcement in a proof of concept.",
+      "why": "Analyst assessment: evaluate agent-specific identity, delegation, credentials and audit controls separately from human SSO.",
+      "source": "https://techcommunity.microsoft.com/blog/microsoft-entra-blog/announcing-microsoft-entra-agent-id-secure-and-manage-your-ai-agents/3827392",
+      "flag": "Signal",
+      "availability": "Public preview at announcement; initial scope Microsoft-built agent platforms; later roadmap is not implied delivered.",
+      "checked": "2026-11-18"
+    },
+    {
+      "id": "auth0-agent-identity-20250925",
+      "vendor": "Okta/Auth0",
+      "title": "Auth0 for AI Agents announces token vault and approval controls",
+      "date": "2025-09-25",
+      "area": "IAM for AI agents",
+      "type": "New capability",
+      "status": "Tentative",
+      "impact": "High",
+      "what": "Auth0 described delegated third-party token handling, asynchronous human approval and fine-grained retrieval authorization. The dated announcement body planned November GA; its updated summary describes GA.",
+      "comparison": "Analyst assessment: announcement evidence does not establish feature parity; validate scope and enforcement in a proof of concept.",
+      "why": "Analyst assessment: evaluate agent-specific identity, delegation, credentials and audit controls separately from human SSO.",
+      "source": "https://auth0.com/blog/announcing-auth0-for-ai-agents-powering-the-future-of-ai-securely/",
+      "flag": "Signal",
+      "availability": "Developer preview at announcement; November GA planned in original body; updated page summary says GA. Historical timing is inconsistent; verify exact effective date.",
+      "checked": "2026-11-18"
+    },
+    {
+      "id": "ory-hydra-agentic-v254-20251110",
+      "vendor": "Ory",
+      "title": "Hydra v25.4 adds headless authorization and OAuth discovery",
+      "date": "2025-11-10",
+      "area": "IAM for AI agents",
+      "type": "New capability",
+      "status": "Unverified",
+      "impact": "High",
+      "what": "Ory released Device Authorization Grant, OAuth 2.1 discovery and consent-chain revocation, describing agentic authentication use cases. This is an OAuth foundation, not proof of a complete agent governance suite.",
+      "comparison": "Analyst assessment: announcement evidence does not establish feature parity; validate scope and enforcement in a proof of concept.",
+      "why": "Analyst assessment: evaluate agent-specific identity, delegation, credentials and audit controls separately from human SSO.",
+      "source": "https://changelog.ory.com/announcements/ory-v25-4-0-released",
+      "flag": "Signal",
+      "availability": "Released v25.4; deployment and commercial entitlements require review.",
+      "checked": "2026-11-18"
+    },
+    {
+      "id": "ibm-agent-identity-ga-20261026",
+      "vendor": "IBM",
+      "title": "IBM Agent Identity announces general availability",
+      "date": "2026-10-26",
+      "area": "IAM for AI agents",
+      "type": "New capability",
+      "status": "Unverified",
+      "impact": "High",
+      "what": "IBM announced agent registration and ownership, on-behalf-of delegation, short-lived task-scoped tokens, runtime policy enforcement and audit trails. These are vendor claims, not independent test results.",
+      "comparison": "Analyst assessment: announcement evidence does not establish feature parity; validate scope and enforcement in a proof of concept.",
+      "why": "Analyst assessment: evaluate agent-specific identity, delegation, credentials and audit controls separately from human SSO.",
+      "source": "https://www.ibm.com/new/announcements/ibm-agent-identity-is-now-generally-available-building-trust-for-the-agentic-era",
+      "flag": "Signal",
+      "availability": "Generally available per vendor announcement; verify Verify/Vault entitlements and integration scope.",
+      "checked": "2026-11-18"
+    }
+  ],
+  "category": {
+    "category": "IAM for AI agents",
+    "items": [
+      {
+        "statement": "AI agents are becoming distinct, owned identities with lifecycle and audit controls.",
+        "implication": "Require an agent inventory, accountable owner, registration and retirement controls, and separate agent audit trails. Initial directory visibility is narrower than full lifecycle governance.",
+        "rationale": "Three-year review window: 2023-11-18\u20132026-11-18. Direct supporting announcements cluster in 2025\u20132026; no 2023\u20132024 agent launch is inferred. Microsoft starts with preview inventory; WSO2 and IBM describe broader lifecycle scope. No adoption or tested-parity claim.",
+        "evidenceIds": [
+          "entra-agent-id-preview-20250519",
+          "announcement-50ba957c6191aaf3b535",
+          "ibm-agent-identity-ga-20261026"
+        ]
+      },
+      {
+        "statement": "Delegated access, consent and standards-based tool authorization are becoming agent IAM building blocks.",
+        "implication": "Test on-behalf-of access, revocation and human approval end to end. Check MCP-server authorization and OAuth interoperability explicitly; device authorization alone does not establish an MCP gateway.",
+        "rationale": "Descope describes MCP authorization; Auth0 describes token handling and approvals; Ory adds headless OAuth foundations. These are related but different capabilities, and historical availability labels are retained.",
+        "evidenceIds": [
+          "92be540f0b00772012c6a281",
+          "auth0-agent-identity-20250925",
+          "ory-hydra-agentic-v254-20251110"
+        ]
+      },
+      {
+        "statement": "Agent access controls are extending from login to runtime authorization and scoped credentials.",
+        "implication": "Evaluate per-action policy checks, task-scoped credentials, revocation and traceability across tools. Require demonstrations of the enforcement boundary and failure behavior rather than treating a launch as proven delivery.",
+        "rationale": "Ping\u2019s 2025 announcement planned later availability; the existing SecureAuth record claims per-action enforcement; IBM\u2019s 2026 GA announcement describes contextual authorization and short-lived tokens. Vendor claims and roadmap language remain distinct.",
+        "evidenceIds": [
+          "announcement-b88e1db885b5a9174e1c",
+          "announcement-05e699bf91e373f1bcb3",
+          "ibm-agent-identity-ga-20261026"
+        ]
+      }
+    ]
+  },
+  "evidenceIds": [
+    "entra-agent-id-preview-20250519",
+    "auth0-agent-identity-20250925",
+    "ory-hydra-agentic-v254-20251110",
+    "ibm-agent-identity-ga-20261026",
+    "92be540f0b00772012c6a281",
+    "announcement-50ba957c6191aaf3b535",
+    "announcement-b88e1db885b5a9174e1c",
+    "announcement-05e699bf91e373f1bcb3"
+  ]
+}

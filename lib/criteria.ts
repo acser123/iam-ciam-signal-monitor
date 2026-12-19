@@ -1,0 +1,1 @@
+export const criteria = ['Authentication & credentials','Journey orchestration','Adaptive access & fraud','Federation & integration','Lifecycle & self-service','B2B & organizations','Authorization & delegation','Developer experience','Deployment & operations','Pricing & packaging','IAM for AI agents'];

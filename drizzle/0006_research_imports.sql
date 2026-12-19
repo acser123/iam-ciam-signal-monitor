@@ -1,0 +1,1 @@
+CREATE TABLE research_imports (id TEXT PRIMARY KEY NOT NULL);

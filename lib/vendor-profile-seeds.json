@@ -1,0 +1,487 @@
+[
+  {
+    "vendor": "Okta/Auth0",
+    "product": "Auth0 customer identity platform within Okta",
+    "overview": "Auth0 documents authentication, user management, security, extensibility and fine-grained authorization services for application identity.",
+    "fit": "Consider for developer-led CIAM that needs extensible authentication, enterprise connections and an expanding agent identity layer.",
+    "strengths": "The ledger highlights organization self-service, Actions scope controls, conversion experimentation and agent client discovery. Preview, early-access and planned features require separate treatment.",
+    "questions": "Confirm which Auth0 capabilities are generally available and included in the proposed SKU. Test Actions runtime upgrades, organization isolation and delegated agent scopes. Keep Okta workforce incidents and packaging distinct from Auth0 CIAM.",
+    "deployment": "Cloud service; validate the selected public or private deployment, region and operational entitlements.",
+    "commercial": "Current quote unknown. Ledger entries include an Enterprise paid add-on and early-access features; verify their present packaging.",
+    "notes": "",
+    "status": "Research draft",
+    "researchedAt": "2026-11-15",
+    "assessmentEvidenceIds": [
+      "announcement-5da290410992b6c8caed",
+      "announcement-dd09c74ad0bf9b27902a",
+      "announcement-12c1ffef486262a87f38"
+    ],
+    "trendNotes": {},
+    "sources": [
+      {
+        "label": "Auth0 customer identity platform within Okta \u2014 primary source",
+        "url": "https://auth0.com/platform",
+        "notes": "Primary vendor page reviewed November 15, 2026. Describes vendor-stated scope; implementation and current entitlements are not independently tested.",
+        "status": "Vendor source reviewed"
+      }
+    ]
+  },
+  {
+    "vendor": "Microsoft Entra External ID",
+    "product": "External ID in external tenants",
+    "overview": "Microsoft documents a dedicated external tenant for consumer and business-customer applications, with registration, sign-in, account management and custom authentication extensions.",
+    "fit": "Consider for customer applications aligned with Microsoft Entra administration and MSAL integration.",
+    "strengths": "The ledger emphasizes External ID general availability, native JavaScript authentication, custom email OTP integration and just-in-time password migration.",
+    "questions": "Compare external-tenant capabilities against the actual Azure AD B2C deployment being replaced. Test migration, native authentication and extension failure handling. Do not assume workforce-tenant feature parity.",
+    "deployment": "Microsoft-hosted external tenant, distinct from the workforce directory.",
+    "commercial": "Current price and required add-ons unknown. Azure AD B2C purchase and support changes in the ledger require migration planning.",
+    "notes": "",
+    "status": "Research draft",
+    "researchedAt": "2026-11-15",
+    "assessmentEvidenceIds": [
+      "announcement-52425d0d2ba93cb493af",
+      "announcement-a7a7eb490c2724ff988b",
+      "announcement-f1a6750526de2ec1273e"
+    ],
+    "trendNotes": {},
+    "sources": [
+      {
+        "label": "External ID in external tenants \u2014 primary source",
+        "url": "https://learn.microsoft.com/en-us/entra/external-id/customers/overview-customers-ciam",
+        "notes": "Primary vendor page reviewed November 15, 2026. Describes vendor-stated scope; implementation and current entitlements are not independently tested.",
+        "status": "Vendor source reviewed"
+      }
+    ]
+  },
+  {
+    "vendor": "Ping Identity",
+    "product": "PingOne for Customers and DaVinci",
+    "overview": "PingOne for Customers combines cloud authentication, user management and MFA with DaVinci visual orchestration and integrations with third-party services.",
+    "fit": "Consider for complex customer journeys that combine several identity and risk services.",
+    "strengths": "The ledger links Ping to agent registration, MCP controls, just-in-time privileged access and broader cloud integrations. These portfolio announcements are not proof that every component is bundled into CIAM.",
+    "questions": "Identify the exact Ping products and tenant architecture in scope. Demonstrate connector behavior, human approvals and ephemeral credentials. Recheck agent feature availability rather than relying on a planned GA date.",
+    "deployment": "The cited PingOne customer offering is cloud based; other Ping product deployment choices require separate validation.",
+    "commercial": "Current quote unknown. Confirm DaVinci, risk, verification, authorization and privilege entitlements independently.",
+    "notes": "",
+    "status": "Research draft",
+    "researchedAt": "2026-11-15",
+    "assessmentEvidenceIds": [
+      "announcement-b88e1db885b5a9174e1c",
+      "announcement-7303742a85bf6c2563b8",
+      "announcement-c1ec5ac152a3def2c586"
+    ],
+    "trendNotes": {},
+    "sources": [
+      {
+        "label": "PingOne for Customers and DaVinci \u2014 primary source",
+        "url": "https://www.pingidentity.com/en/platform/pingone-for-customers.html",
+        "notes": "Primary vendor page reviewed November 15, 2026. Describes vendor-stated scope; implementation and current entitlements are not independently tested.",
+        "status": "Vendor source reviewed"
+      }
+    ]
+  },
+  {
+    "vendor": "FusionAuth",
+    "product": "FusionAuth application identity",
+    "overview": "FusionAuth documents both customer-managed installations and FusionAuth Cloud. Hosting choice and feature-plan selection are separate decisions.",
+    "fit": "Consider where application teams need deployment control alongside a packaged authentication service.",
+    "strengths": "The ledger captures Community-plan passkeys, Tenant Manager self-service SSO, DPoP, secret handling and MFA-flow improvements.",
+    "questions": "Test tenant administration boundaries, self-service SSO and DPoP interoperability. For self-hosting, assign ownership of availability, upgrades, monitoring and recovery.",
+    "deployment": "Self-hosted on premises or in a chosen cloud, or managed through FusionAuth Cloud.",
+    "commercial": "Current quote unknown. Verify Community license registration and paid feature entitlements independently of hosting cost.",
+    "notes": "",
+    "status": "Research draft",
+    "researchedAt": "2026-11-15",
+    "assessmentEvidenceIds": [
+      "announcement-decbd72240e595ae50ce",
+      "announcement-b51d0c4101fe9c9d5a69",
+      "announcement-8c2540708f0593ea0485"
+    ],
+    "trendNotes": {},
+    "sources": [
+      {
+        "label": "FusionAuth application identity \u2014 primary source",
+        "url": "https://fusionauth.io/docs/cloud/cloud-vs-self-hosted",
+        "notes": "Primary vendor page reviewed November 15, 2026. Describes vendor-stated scope; implementation and current entitlements are not independently tested.",
+        "status": "Vendor source reviewed"
+      }
+    ]
+  },
+  {
+    "vendor": "Entrust",
+    "product": "Entrust Identity as a Service",
+    "overview": "Entrust describes a cloud IDaaS platform for employees, partners and customers, with authentication, federation, adaptive policies and integration with identity verification.",
+    "fit": "Consider where customer authentication needs stronger identity proofing or high-assurance transaction checks.",
+    "strengths": "The ledger connects the Onfido acquisition with IDaaS proofing integration and facial authentication. An agent trust accelerator is a co-development program, not evidence of a generally available agent platform.",
+    "questions": "Test proofing-to-authentication binding, biometric recovery, privacy controls and fraud outcomes. Confirm customer-facing journey capabilities separately from workforce bundles.",
+    "deployment": "Cloud IDaaS; residency, integration topology and service commitments require validation.",
+    "commercial": "Comparable CIAM quote unknown. Workforce per-user pricing should not be treated as customer-identity pricing.",
+    "notes": "",
+    "status": "Research draft",
+    "researchedAt": "2026-11-15",
+    "assessmentEvidenceIds": [
+      "announcement-844ce0cc945fb7bc3d86",
+      "announcement-27969944686f81fe20c4",
+      "announcement-ab06b61bd9c8fb739959"
+    ],
+    "trendNotes": {},
+    "sources": [
+      {
+        "label": "Entrust Identity as a Service \u2014 primary source",
+        "url": "https://www.entrust.com/products/iam/identity-as-a-service",
+        "notes": "Primary vendor page reviewed November 15, 2026. Describes vendor-stated scope; implementation and current entitlements are not independently tested.",
+        "status": "Vendor source reviewed"
+      }
+    ]
+  },
+  {
+    "vendor": "Thales",
+    "product": "Thales OneWelcome Identity Platform",
+    "overview": "OneWelcome is described as a cloud identity platform spanning B2C, B2B, gig-worker and workforce scenarios, with MFA, federation, risk controls and identity lifecycle capabilities.",
+    "fit": "Consider where external identity, delegated administration and authentication-device management must coexist.",
+    "strengths": "The stored announcement coverage is concentrated on Passwordless 360 and FIDO key lifecycle management. The broader platform overview supplies context beyond that narrow history.",
+    "questions": "Validate OneWelcome versus SafeNet product boundaries, consent and authorization behavior. Test FIDO key issuance, preregistration, revocation and recovery for the target customer population.",
+    "deployment": "The cited OneWelcome platform is cloud based; confirm the exact architecture and required identity apps.",
+    "commercial": "Current quote and module entitlements unknown.",
+    "notes": "",
+    "status": "Research draft",
+    "researchedAt": "2026-11-15",
+    "assessmentEvidenceIds": [
+      "announcement-294fcd1affad6e32bdb5",
+      "announcement-0eb83fdd95f0c6086569"
+    ],
+    "trendNotes": {},
+    "sources": [
+      {
+        "label": "Thales OneWelcome Identity Platform \u2014 primary source",
+        "url": "https://cpl.thalesgroup.com/access-management/onewelcome-identity-platform",
+        "notes": "Primary vendor page reviewed November 15, 2026. Describes vendor-stated scope; implementation and current entitlements are not independently tested.",
+        "status": "Vendor source reviewed"
+      }
+    ]
+  },
+  {
+    "vendor": "LoginRadius",
+    "product": "LoginRadius customer identity",
+    "overview": "LoginRadius presents an IDaaS platform with password, OTP, social, federated and passkey sign-in, branded journeys and multi-brand identity management.",
+    "fit": "Consider for branded consumer experiences and partner identity requiring configurable journeys.",
+    "strengths": "The ledger covers Partner IAM, Auth Studio, push MFA, passkey SDK flows, pairwise OIDC subjects, OAuth consent and IP controls.",
+    "questions": "Test organization isolation, consent persistence, transaction linking and journey customization. Treat latency, uptime and scale figures on the product site as vendor claims pending workload testing.",
+    "deployment": "IDaaS; validate the contracted region, tenancy and data-isolation model.",
+    "commercial": "Current quote unknown. Confirm B2B, advanced security, branding and regional entitlements.",
+    "notes": "",
+    "status": "Research draft",
+    "researchedAt": "2026-11-15",
+    "assessmentEvidenceIds": [
+      "74f91b2ded6d8c17697247a9",
+      "64ad8ab9215f8da18a3cd2f9",
+      "350a83df4de09285e936132d"
+    ],
+    "trendNotes": {},
+    "sources": [
+      {
+        "label": "LoginRadius customer identity \u2014 primary source",
+        "url": "https://www.loginradius.com/",
+        "notes": "Primary vendor page reviewed November 15, 2026. Describes vendor-stated scope; implementation and current entitlements are not independently tested.",
+        "status": "Vendor source reviewed"
+      }
+    ]
+  },
+  {
+    "vendor": "Ory",
+    "product": "Ory modular identity infrastructure",
+    "overview": "Ory separates identity and authentication in Kratos, OAuth/OIDC in Hydra, relationship-based authorization in Keto, enterprise federation in Polis and API enforcement in Oathkeeper.",
+    "fit": "Consider for engineering teams that want explicit control over identity and authorization components.",
+    "strengths": "The ledger covers event streaming, expiring workspace keys, B2B recovery, self-hosted enterprise licensing and an agent security control plane.",
+    "questions": "Define which components and licenses are needed. Test integration responsibility, policy enforcement, agent action coverage and recovery across component boundaries.",
+    "deployment": "Ory Network and self-hosted offerings are documented; component availability and support differ by offering.",
+    "commercial": "Current quote unknown. Include enterprise support, hosting and engineering effort in the comparison.",
+    "notes": "",
+    "status": "Research draft",
+    "researchedAt": "2026-11-15",
+    "assessmentEvidenceIds": [
+      "5d4623b538432bb6433e6e2f",
+      "55b5594403d58d6e32a70c18",
+      "bbffe6ab8999c50595ab0a93"
+    ],
+    "trendNotes": {},
+    "sources": [
+      {
+        "label": "Ory modular identity infrastructure \u2014 primary source",
+        "url": "https://www.ory.com/docs/products/products-overview",
+        "notes": "Primary vendor page reviewed November 15, 2026. Describes vendor-stated scope; implementation and current entitlements are not independently tested.",
+        "status": "Vendor source reviewed"
+      }
+    ]
+  },
+  {
+    "vendor": "Strivacity",
+    "product": "Strivacity customer, partner and agent identity",
+    "overview": "Strivacity describes one identity product for customers, partners and AI agents, with configurable journeys, APIs, orchestration and regional identity-data placement.",
+    "fit": "Consider for external identity programs combining customer experience with delegated partner and agent access.",
+    "strengths": "The ledger links AI Assist, an agent early-access offering, resource authorization and transaction-specific agent approvals.",
+    "questions": "Confirm the current GA boundary of agent capabilities. Test resource audiences, transaction approval, actor-attributed audit records and customer-controlled regional placement.",
+    "deployment": "Confirm the contracted service topology, region and operational commitments; regional placement is a vendor-stated capability.",
+    "commercial": "Current quote unknown. Validate which agent and regional capabilities are contractually included.",
+    "notes": "",
+    "status": "Research draft",
+    "researchedAt": "2026-11-15",
+    "assessmentEvidenceIds": [
+      "7c50dd6b96945e82cca1efe4",
+      "f9df18582a62b0f1017ac7bd",
+      "08c64eaee3cdafc3b06544b3"
+    ],
+    "trendNotes": {},
+    "sources": [
+      {
+        "label": "Strivacity customer, partner and agent identity \u2014 primary source",
+        "url": "https://www.strivacity.com/",
+        "notes": "Primary vendor page reviewed November 15, 2026. Describes vendor-stated scope; implementation and current entitlements are not independently tested.",
+        "status": "Vendor source reviewed"
+      }
+    ]
+  },
+  {
+    "vendor": "IBM",
+    "product": "IBM Verify portfolio",
+    "overview": "IBM Verify is a portfolio covering customer and workforce access, governance, risk, consent and hybrid identity integration. The portfolio overview should not be read as a single CIAM SKU.",
+    "fit": "Consider for enterprises integrating customer access with an existing hybrid IAM estate.",
+    "strengths": "The ledger highlights consent controls, flow tracing, threat detection, OIDC single logout and a vendor-reported FAPI 2.0 certification.",
+    "questions": "Identify the specific Verify service and components. Confirm the certified profile and version, tenant risk defaults, consent semantics and whether AI assistance requires enablement.",
+    "deployment": "Portfolio includes cloud and hybrid capabilities; validate deployment for the chosen CIAM product.",
+    "commercial": "Current quote and component entitlements unknown.",
+    "notes": "",
+    "status": "Research draft",
+    "researchedAt": "2026-11-15",
+    "assessmentEvidenceIds": [
+      "8480b68576fbb97c35459352",
+      "72014bee5a984ca3ebfb219e",
+      "be33ad28231ecc2fb1f166b9"
+    ],
+    "trendNotes": {},
+    "sources": [
+      {
+        "label": "IBM Verify portfolio \u2014 primary source",
+        "url": "https://www.ibm.com/products/verify",
+        "notes": "Primary vendor page reviewed November 15, 2026. Describes vendor-stated scope; implementation and current entitlements are not independently tested.",
+        "status": "Vendor source reviewed"
+      }
+    ]
+  },
+  {
+    "vendor": "Descope",
+    "product": "Descope customer and agentic identity",
+    "overview": "Descope documents visual identity workflows, SDKs and APIs for customer, partner, business-customer, AI-agent and MCP-server use cases.",
+    "fit": "Consider for teams seeking configurable CIAM journeys and agent authorization within the same vendor relationship.",
+    "strengths": "The ledger highlights Agentic Identity Hub, Envoy delegated access, gateway policy integration and relational Family Accounts.",
+    "questions": "Test remote MCP consent, inbound versus outbound credentials, approval revocation and family or organization relationship boundaries. Verify region availability and entitlement against a current contract.",
+    "deployment": "Validate service tenancy and residency for the selected project; the ledger contains a seven-region announcement without a verified region list.",
+    "commercial": "Current quote unknown. Confirm agent, B2B, authorization and residency entitlements.",
+    "notes": "",
+    "status": "Research draft",
+    "researchedAt": "2026-11-15",
+    "assessmentEvidenceIds": [
+      "92be540f0b00772012c6a281",
+      "8971f93a628d26ac27cb1cea",
+      "2b18d458d280f76eb042ce49"
+    ],
+    "trendNotes": {},
+    "sources": [
+      {
+        "label": "Descope customer and agentic identity \u2014 primary source",
+        "url": "https://www.descope.com/",
+        "notes": "Primary vendor page reviewed November 15, 2026. Describes vendor-stated scope; implementation and current entitlements are not independently tested.",
+        "status": "Vendor source reviewed"
+      }
+    ]
+  },
+  {
+    "vendor": "AWS Cognito",
+    "product": "Amazon Cognito user pools and identity pools",
+    "overview": "Cognito user pools authenticate application users and issue tokens. Identity pools exchange trusted identities for temporary AWS credentials; the two components can be used independently or together.",
+    "fit": "Consider for web and mobile applications with AWS integration and teams comfortable composing adjacent services.",
+    "strengths": "The ledger captures managed login and tier changes, passwordless support, token customization, risk signals and client-secret lifecycle controls.",
+    "questions": "Distinguish application tokens from AWS credentials. Test custom-flow threat coverage, passkey fallbacks, regional availability, quotas and the authorization work still owned by the application.",
+    "deployment": "AWS-managed regional service; confirm feature and region availability.",
+    "commercial": "Current cost estimate unknown. Model the selected tier, active users, machine-to-machine use and associated messaging or other AWS charges.",
+    "notes": "",
+    "status": "Research draft",
+    "researchedAt": "2026-11-15",
+    "assessmentEvidenceIds": [
+      "0317646b3e2f1573704abaf2",
+      "1b4ff5545e4bdd6e93943c22",
+      "27a1421d442dbc8a2c7092c5"
+    ],
+    "trendNotes": {},
+    "sources": [
+      {
+        "label": "Amazon Cognito user pools and identity pools \u2014 primary source",
+        "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html",
+        "notes": "Primary vendor page reviewed November 15, 2026. Describes vendor-stated scope; implementation and current entitlements are not independently tested.",
+        "status": "Vendor source reviewed"
+      }
+    ]
+  },
+  {
+    "vendor": "WSO2",
+    "product": "WSO2 Identity Server",
+    "overview": "WSO2 Identity Server documentation covers application authentication, conditional flows, user management, organizations, consent and authorization. Documentation versions must match the deployed release.",
+    "fit": "Consider for teams needing extensible identity flows and detailed control over deployment and B2B administration.",
+    "strengths": "The ledger tracks 7.0 through 7.3 additions including native login, AI-assisted flow design, organization administration, agent delegation and wallet-related standards.",
+    "questions": "Test organization boundaries, extensions, upgrades and agent consent behavior on the target release. A naming-only Asgardeo rebrand should not be scored as a new capability.",
+    "deployment": "The documentation distinguishes SaaS and self-managed paths; validate feature parity for the chosen offering.",
+    "commercial": "Current quote unknown. Include support, operations and required hosted-service entitlements.",
+    "notes": "",
+    "status": "Research draft",
+    "researchedAt": "2026-11-15",
+    "assessmentEvidenceIds": [
+      "announcement-27d01efe5938b4e410ff",
+      "announcement-955120a9e9ec75413c86",
+      "announcement-495a52f5d6ea534a78ab"
+    ],
+    "trendNotes": {},
+    "sources": [
+      {
+        "label": "WSO2 Identity Server \u2014 primary source",
+        "url": "https://is.docs.wso2.com/en/latest/",
+        "notes": "Primary vendor page reviewed November 15, 2026. Describes vendor-stated scope; implementation and current entitlements are not independently tested.",
+        "status": "Vendor source reviewed"
+      }
+    ]
+  },
+  {
+    "vendor": "SecureAuth",
+    "product": "SecureAuth CIAM and Agent Authority",
+    "overview": "SecureAuth currently presents Agent Authority as a control layer for AI-agent actions. Its stored history also covers CIAM, workforce authentication and the Cloudentity acquisition.",
+    "fit": "Consider where contextual authorization and existing CIAM or identity-provider integration are central evaluation needs.",
+    "strengths": "The ledger links Cloudentity integration, per-action agent authorization, a trust registry and breached-password checks with a Prevent packaging requirement.",
+    "questions": "Validate the current CIAM roadmap and product boundaries with the vendor. Demonstrate action enforcement, credential federation and audit completeness; registry scores are not independent assurance.",
+    "deployment": "Confirm deployment and integration for the chosen CIAM or Agent Authority product; the homepage does not establish a single topology.",
+    "commercial": "Current quote unknown. The stored IdP release notes identify a Prevent dependency for breached-password checks.",
+    "notes": "",
+    "status": "Research draft",
+    "researchedAt": "2026-11-15",
+    "assessmentEvidenceIds": [
+      "announcement-b2e440dab966b06502c9",
+      "announcement-05e699bf91e373f1bcb3",
+      "announcement-286d41a5459dbbf41242"
+    ],
+    "trendNotes": {},
+    "sources": [
+      {
+        "label": "SecureAuth CIAM and Agent Authority \u2014 primary source",
+        "url": "https://secureauth.com/",
+        "notes": "Primary vendor page reviewed November 15, 2026. Describes vendor-stated scope; implementation and current entitlements are not independently tested.",
+        "status": "Vendor source reviewed"
+      }
+    ]
+  },
+  {
+    "vendor": "NetIQ",
+    "product": "NetIQ Access Manager and adjacent identity products",
+    "overview": "The stored official documentation covers Access Manager alongside separate Identity Manager, Identity Console and Privileged Access Manager products. These should not be treated as one CIAM service.",
+    "fit": "Consider primarily in evaluations involving an existing NetIQ estate; a modern customer-identity fit requires additional product-specific evidence.",
+    "strengths": "The ledger is weighted toward deployment documentation, administration, FIPS configuration, component patches and privileged-account onboarding. Modern CIAM trend coverage is limited.",
+    "questions": "Obtain a current Access Manager feature demonstration and roadmap. Separate access management from governance and PAM. Validate support lifecycle, application federation and customer self-service requirements.",
+    "deployment": "Stored Access Manager documentation references AWS and Azure deployment guidance. Current supported topology needs confirmation.",
+    "commercial": "Current pricing, licensing and support commitments unknown.",
+    "notes": "",
+    "status": "Research draft",
+    "researchedAt": "2026-11-15",
+    "assessmentEvidenceIds": [
+      "announcement-fdc256066f683d8fcc62",
+      "announcement-909af5cc648d51c731f2",
+      "announcement-ceee9d42890cc80889b8"
+    ],
+    "trendNotes": {},
+    "sources": [
+      {
+        "label": "NetIQ Access Manager and adjacent identity products \u2014 primary source",
+        "url": "https://www.microfocus.com/documentation/access-manager/5.1/",
+        "notes": "Primary documentation listed in existing research; fresh retrieval timed out. Product claims remain unverified.",
+        "status": "Unverified"
+      }
+    ]
+  },
+  {
+    "vendor": "Keycloak",
+    "product": "Keycloak open-source IAM",
+    "overview": "Keycloak provides SSO, identity brokering, user federation, administration, account self-service and authorization services using OIDC, OAuth 2.0 and SAML.",
+    "fit": "Consider where teams want an extensible identity server and can own its operational lifecycle or select a support provider.",
+    "strengths": "The ledger captures Organizations, user profiles, persistent sessions, standard token exchange, client authentication and evolving workflow support.",
+    "questions": "Check supported versus preview or experimental features by release. Test organization boundaries, token-exchange restrictions, high availability and upgrade compatibility.",
+    "deployment": "Identity-server deployment; operational ownership and commercial support depend on the chosen distribution or provider.",
+    "commercial": "Hosting, support and implementation costs unknown. Open-source availability alone does not establish total operating cost.",
+    "notes": "",
+    "status": "Research draft",
+    "researchedAt": "2026-11-15",
+    "assessmentEvidenceIds": [
+      "announcement-dc27ec5521250d2ec18d",
+      "announcement-39f8bf3d1c46a190349c",
+      "announcement-d728beb66bbb4666ec99"
+    ],
+    "trendNotes": {},
+    "sources": [
+      {
+        "label": "Keycloak open-source IAM \u2014 primary source",
+        "url": "https://www.keycloak.org/",
+        "notes": "Primary vendor page reviewed November 15, 2026. Describes vendor-stated scope; implementation and current entitlements are not independently tested.",
+        "status": "Vendor source reviewed"
+      }
+    ]
+  },
+  {
+    "vendor": "Transmit Security",
+    "product": "Mosaic by Transmit Security",
+    "overview": "Mosaic documentation presents identity management, fraud prevention and identity verification with risk-adaptive orchestration across customer and business identity use cases.",
+    "fit": "Consider where CIAM selection is closely tied to fraud intervention, identity proofing and journey decisioning.",
+    "strengths": "The ledger includes transaction monitoring, behavioral scam signals, biometric and IDV improvements, B2B orchestration and delegated business access.",
+    "questions": "Test fraud precision and customer friction using representative data. Demonstrate consent, B2B delegation and operational auditability. Confirm certified profiles and module boundaries.",
+    "deployment": "Confirm the contracted service architecture, data regions and SDK or API integration requirements.",
+    "commercial": "Current quote unknown. Compare identity, orchestration, fraud and IDV consumption separately.",
+    "notes": "",
+    "status": "Research draft",
+    "researchedAt": "2026-11-15",
+    "assessmentEvidenceIds": [
+      "announcement-9899e339b07a105cf9c0",
+      "announcement-1946df612e203086d4ba",
+      "announcement-b4c243f072736073b15a"
+    ],
+    "trendNotes": {},
+    "sources": [
+      {
+        "label": "Mosaic by Transmit Security \u2014 primary source",
+        "url": "https://developer.transmitsecurity.com/",
+        "notes": "Primary vendor page reviewed November 15, 2026. Describes vendor-stated scope; implementation and current entitlements are not independently tested.",
+        "status": "Vendor source reviewed"
+      }
+    ]
+  },
+  {
+    "vendor": "1Kosmos",
+    "product": "1Kosmos identity verification and passwordless",
+    "overview": "1Kosmos describes identity verification at onboarding, passwordless authentication and risk-triggered reverification for workforce, customer and citizen identities.",
+    "fit": "Consider where proofed identity and authentication assurance are more central than a broad customer-experience platform.",
+    "strengths": "The ledger covers cross-device proofing, a shared-workstation biometric key, government credential services and ServiceNow step-up verification.",
+    "questions": "Test document and biometric assurance, fallback and recovery, cross-device continuity and restricted-device environments. Broad B2B lifecycle and journey-orchestration coverage needs separate evidence.",
+    "deployment": "Validate the deployment and data-handling model for the selected proofing, authentication and credential service.",
+    "commercial": "Current quote unknown. Separate identity verification, authentication, hardware and managed credential-service costs.",
+    "notes": "",
+    "status": "Research draft",
+    "researchedAt": "2026-11-15",
+    "assessmentEvidenceIds": [
+      "announcement-f31aa06093d9269e50bc",
+      "announcement-857d8ce3eef865ea71a5",
+      "announcement-29f619452dff312cdeb4"
+    ],
+    "trendNotes": {},
+    "sources": [
+      {
+        "label": "1Kosmos identity verification and passwordless \u2014 primary source",
+        "url": "https://www.1kosmos.com/",
+        "notes": "Primary vendor page reviewed November 15, 2026. Describes vendor-stated scope; implementation and current entitlements are not independently tested.",
+        "status": "Vendor source reviewed"
+      }
+    ]
+  }
+]
