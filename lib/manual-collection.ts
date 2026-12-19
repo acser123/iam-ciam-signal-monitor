@@ -1,6 +1,6 @@
 import {trustedDestination} from './redirects'
 import {outcome} from './manual-health';
-import {fallbackEndpoints} from './source-discovery';
+import {alternate404,preferredUrl,fallbackEndpoints} from './source-discovery';
 import {collectionSettings,defaultCollection,type CollectionSettings} from './collection-settings';
 export type Entry={title:string;url:string;date:string;summary:string;publishedAt?:string};
 const decode=(s:string)=>s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/\s+/g,' ').trim();
@@ -69,9 +69,11 @@ export async function collectSource(source:any,existing:any[],fetcher:typeof fet
  const candidates:Entry[]=[];const visited=new Set<string>(resume?.visited);const deadline=Date.now()+settings.budgetSeconds*1000,byteLimit=Math.floor(settings.pageSizeMB*1000000),totalLimit=Math.floor(settings.totalSizeMB*1000000);
  const remaining=()=>deadline-Date.now();
  async function readOnce(url:string){
-  if(!publicHttps(url))throw Error('Only public HTTPS source URLs are supported');let current=url;
+  if(!publicHttps(url))throw Error('Only public HTTPS source URLs are supported');let current=url, triedAlternate=false;
   const chain=new Set([new URL(current).href])
   for(let redirects=0;redirects<=settings.maxRedirects;redirects++){
+   const preferred=preferredUrl(current);
+   if(preferred!==current&&allowed(preferred)){current=preferred;chain.add(current);}
    if(remaining()<=0)throw Error('Collection time budget reached');if(result.requestsMade>=settings.maxRequests)throw Error('HTTP request count limit reached');
    if(result.bytesRead>=totalLimit)throw Error('Total data budget reached');
    result.requestsMade++;const response=await fetcher(current,{redirect:'manual',signal:AbortSignal.timeout(Math.max(1,Math.floor(Math.min(settings.requestSeconds*1000,remaining())))),headers:{Accept:'text/html,application/rss+xml,application/atom+xml,application/xml'}});
@@ -92,7 +94,16 @@ export async function collectSource(source:any,existing:any[],fetcher:typeof fet
     current=next.href
     continue
    }
-   if(!response.ok){await response.body?.cancel();throw Error('HTTP '+response.status+' '+response.statusText)}
+   if(response.status===404&&!triedAlternate&&result.requestsMade<settings.maxRequests&&remaining()>0){
+     const alternate=alternate404(current);
+     if(alternate&&allowed(alternate)&&!chain.has(alternate)){
+      await response.body?.cancel();chain.add(alternate);
+      triedAlternate=true;current=alternate;
+      redirects--; // A separate request, but not a redirect.
+      continue;
+     }
+    }
+    if(!response.ok){await response.body?.cancel();throw Error('HTTP '+response.status+' '+response.statusText)}
    // Count decoded bytes. Content-Length may be missing or describe compressed data.
    const available=totalLimit-result.bytesRead
    const capacity=Math.min(byteLimit,available)

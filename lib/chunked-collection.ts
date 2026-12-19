@@ -1,5 +1,5 @@
 import {trustedDestination} from './redirects'
-import {fallbackEndpoints,sitemapDiscovery} from './source-discovery';
+import {alternate404,preferredUrl,fallbackEndpoints,sitemapDiscovery} from './source-discovery';
 import {documentChunks} from './document-chunks';
 import {collectionSettings} from './collection-settings';
 import {parseDocument,publicHttps,canonical,type Entry} from './manual-collection';
@@ -34,8 +34,10 @@ export async function collectChunk(source:any,original:Job,fetcher:typeof fetch=
  const limitPages=Math.min(3,settings.maxPages),limitRequests=Math.min(8,settings.maxRequests);
  const limitBytes=Math.min(8000000,settings.totalSizeMB*1000000),pageBytes=settings.pageSizeMB*1000000;
  let pages=0,requests=0,bytes=0;
- async function read(task:Task){let url=task.url;
+ async function read(task:Task){let url=task.url, triedAlternate=false;
   for(let redirects=0;redirects<=settings.maxRedirects;redirects++){
+   const preferred=preferredUrl(url);
+   if(preferred!==url&&allowed(preferred,source,settings)){url=preferred;}
    if(!allowed(url,source,settings))throw Error('URL is outside the configured source scope');
    if(requests>=limitRequests||Date.now()>=deadline)throw Error('Chunk budget reached');
    requests++;job.requests++;
@@ -44,6 +46,14 @@ export async function collectChunk(source:any,original:Job,fetcher:typeof fetch=
    try{
     response=await fetcher(url,{redirect:'manual',signal:controller.signal,headers:{Accept:'application/rss+xml,application/atom+xml,text/html,application/xml','User-Agent':'IdentitySignalMonitor/2.0 (+public vendor announcement research)'}});
     if(response.status>=300&&response.status<400){const location=response.headers.get('location');if(!location||redirects===settings.maxRedirects)throw Error('Redirect limit or missing destination');url=new URL(location,url).href;continue}
+    if(response.status===404&&!triedAlternate&&requests<limitRequests&&Date.now()<deadline){
+     const alternate=alternate404(url);
+     if(alternate&&allowed(alternate,source,settings)){
+      triedAlternate=true;url=alternate;
+      redirects--; // A separate request, but not a redirect.
+      continue;
+     }
+    }
     if(!response.ok)throw Error('HTTP '+response.status);
     const length=Number(response.headers.get('content-length')||0);// Oversized pages are read only to the page cap for feed/archive discovery.
 
