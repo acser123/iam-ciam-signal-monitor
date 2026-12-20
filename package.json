@@ -7,6 +7,7 @@
   },
   "scripts": {
     "build": "node local/build.mjs",
+    "db:repair": "node local/repair.mjs",
     "start": "npm run build && node dist/server.cjs",
     "start:scheduled": "npm run build && node dist/server.cjs --schedule",
     "test": "tsx --test tests/*.test.ts",

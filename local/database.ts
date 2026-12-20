@@ -6,7 +6,15 @@ const folder=resolve(process.env.MONITOR_DATA_DIR||'data')
 mkdirSync(folder,{recursive:true,mode:0o700})
 export const filename=resolve(folder,'monitor.sqlite')
 export const sqlite=new DatabaseSync(filename)
-sqlite.exec('PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL;')
+try {
+ sqlite.exec('PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON;')
+ const check=sqlite.prepare('PRAGMA integrity_check(1)').get()
+ if(check?.integrity_check!=='ok')throw Error(String(check?.integrity_check))
+ sqlite.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;')
+} catch(error) {
+ sqlite.close()
+ throw new Error('SQLite startup failed for '+filename+'. For corruption, stop all monitor processes and run npm run db:repair.',{cause:error})
+}
 function transaction<T>(work:()=>T){
  sqlite.exec('BEGIN IMMEDIATE')
  try{const result=work();sqlite.exec('COMMIT');return result}

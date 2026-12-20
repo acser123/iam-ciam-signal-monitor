@@ -45,3 +45,27 @@ For Git-based updates, back up your data, then run `git pull --ff-only`, `npm ci
 ## Publisher redirects
 
 The collector follows HTTPS redirects on the original host, its www equivalent and the known WSO2 moves to Choreo Labs. For another verified publisher move, open Sources, edit the source and enter the exact destination hostname under **Additional trusted redirect hostname**. For example, enter `news.vendor.com` without a scheme, port or path. The permission also covers discovered feeds and links there. Save and run a fresh check. Leave the field blank for unknown destinations. Private addresses, credentials, port changes and HTTP downgrades remain blocked.
+
+### Recover from “database disk image is malformed”
+
+Stop every monitor instance. Copy the entire data directory, including any
+`-wal`, `-shm` and `-journal` files, to a safe location first. Keep
+`MONITOR_DATA_DIR` pointed at the affected folder if you customized it.
+From the project directory run `npm run db:repair`.
+
+The command makes a private working copy and rebuilds tables without using
+the original indexes. It writes under %LOCALAPPDATA%\IAM-Monitor on Windows
+or ~/IAM-Monitor elsewhere. Choose another local destination with
+`npm run db:repair -- "C:\Recovery"`. Keep SQLite on a local disk outside
+shared drives and sync folders. Allow space for two copies.
+
+After verification, review the printed table counts and run the two printed
+PowerShell lines. The environment variable applies to that session only.
+Check your records and settings, then reuse the same directory in your
+startup script for future sessions. Avoid rerunning repair on the original
+after you start making changes to the recovered database.
+
+Integrity checks cannot prove every historical record survived. If a table
+is unreadable or the counts look wrong, preserve the original and restore a
+known good backup in a separate local folder. Set MONITOR_DATA_DIR to that
+folder before starting. Never mix logs from different copies.
