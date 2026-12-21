@@ -9,7 +9,7 @@ export function startRetention(){
  setInterval(()=>{try{prune()}catch{console.warn('Traffic retention cleanup failed')}},60*minute).unref()
 }
 
-export function recordView(req:IncomingMessage,res:ServerResponse){
+export function recordView(req:IncomingMessage,res:ServerResponse,site?:{token:string,ref:string}){
  const h=req.headers
  if(h.dnt==='1'||h['sec-gpc']==='1'||/prefetch|prerender/i.test(String(h['sec-purpose']||h.purpose)))return
  const ua=h['user-agent']||''
@@ -18,15 +18,15 @@ export function recordView(req:IncomingMessage,res:ServerResponse){
  const browser=/edg/i.test(ua)?'Edge':/firefox|fxios/i.test(ua)?'Firefox':/opr\//i.test(ua)?'Opera':/chrome|crios/i.test(ua)?'Chrome':/safari/i.test(ua)?'Safari':'Other'
  let referrer='Direct / unknown'
  try{
-  const u=new URL(h.referer||'')
-  if(['https:','http:'].includes(u.protocol))referrer=u.host===h.host?'Internal':u.hostname.slice(0,160)
+  const u=new URL(site?site.ref:h.referer||'')
+  if(['https:','http:'].includes(u.protocol))referrer=u.host===(site?'identity-signal.onrender.com':h.host)?'Internal':u.hostname.slice(0,160)
  }catch{}
  const code=String(h['cf-ipcountry']||'')
  const country=/^[A-Z]{2}$/.test(code)&&code!=='XX'?code:'Unknown'
  let session=null
  if(!bot){
-  const token=h.cookie?.match(/(?:^|;\s*)__Host-visit=([a-f0-9]{32})(?:;|$)/)?.[1]||randomBytes(16).toString('hex')
-  res.setHeader('Set-Cookie','__Host-visit='+token+'; Path=/; Max-Age=1800; Secure; HttpOnly; SameSite=Lax')
+  const token=site?.token||h.cookie?.match(/(?:^|;\s*)__Host-visit=([a-f0-9]{32})(?:;|$)/)?.[1]||randomBytes(16).toString('hex')
+  if(!site)res.setHeader('Set-Cookie','__Host-visit='+token+'; Path=/; Max-Age=1800; Secure; HttpOnly; SameSite=Lax')
   session=createHash('sha256').update(token).digest('hex')
  }
  sqlite.prepare('INSERT INTO visits VALUES(?,?,?,?,?,?,?)').run(Date.now(),session,device,browser,referrer,country,Number(bot))

@@ -46,6 +46,10 @@ try{
  const cookie=login.cookie.split(';')[0]
  assert.equal(JSON.parse((await hit('/api/state','',cookie)).data).isOwner,true)
  await hit('/','',cookie,undefined,browser)
+ const site='https://identity-signal.onrender.com'
+ assert.equal(JSON.parse((await hit('/public/state','',cookie,site)).data).isOwner,false)
+ assert.equal((await hit(endpoint,'',cookie,site)).code,403)
+ assert.equal((await hit('/public/state','','','https://other.example')).code,403)
  const report=JSON.parse((await hit(endpoint+'?days=7','',cookie)).data)
  assert.equal(report.views,2)
  assert.equal(report.sessions,1)

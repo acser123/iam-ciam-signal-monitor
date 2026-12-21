@@ -46,6 +46,26 @@ const server=createServer(async(req,res)=>{
    sqlite.prepare('SELECT 1 FROM local_migrations LIMIT 1').get()
    res.writeHead(200).end('ok');return
   }
+  // The separate public origin always receives the viewer projection, even with a cookie.
+  if(hosted&&req.headers.host===host&&req.headers.origin==='https://identity-signal.onrender.com'){
+   res.setHeader('Access-Control-Allow-Origin','https://identity-signal.onrender.com')
+   res.setHeader('Vary','Origin')
+   if(req.method==='GET'&&req.url==='/public/state'){
+    const data=await publicState()
+    res.writeHead(200,{'Content-Type':'application/json'}).end(await data.text())
+    return
+   }
+   if(req.method==='POST'&&req.url==='/public/view'){
+    let body=''
+    for await(const part of req){body+=part;if(body.length>1024){res.writeHead(413).end();return}}
+    const params=new URLSearchParams(body)
+    const token=params.get('token')||''
+    if(/^[a-f0-9]{32}$/.test(token)){
+     try{recordView(req,res,{token,ref:params.get('ref')||''})}catch{console.warn('Traffic measurement failed')}
+    }
+    res.writeHead(204).end();return
+   }
+  }
   // External links may navigate to the hosted sign-in page, never to an API.
   const landing=hosted&&req.method==='GET'&&['/','/login'].includes(req.url?.split('?')[0]||'')&&
    (!req.headers['sec-fetch-mode']||req.headers['sec-fetch-mode']==='navigate')
