@@ -33,8 +33,10 @@ export function loginGate(password:string){
    res.writeHead(401,{'Content-Type':'text/html'}).end(form+'<p>Incorrect password</p>')
    return false
   }
-  if(sessions.has(id))return true
-  if(req.method==='GET'&&req.url?.split('?')[0]==='/')res.writeHead(200,{'Content-Type':'text/html'}).end(form)
+
+  if(req.method==='GET'&&req.url?.split('?')[0]==='/login')res.writeHead(200,{'Content-Type':'text/html'}).end(form)
+  else if(sessions.has(id))return 'admin'
+  else if(req.method==='GET')return 'viewer'
   else res.writeHead(401,{'Content-Type':'application/json'}).end('{"error":"Sign in required"}')
   return false
  }

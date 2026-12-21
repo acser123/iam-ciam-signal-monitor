@@ -11,8 +11,9 @@ const server=spawn(process.execPath,['dist/server.cjs'],{env:{...process.env,POR
 function hit(path,body='',cookie='',origin='https://'+host,extra={}){
  return new Promise((resolve,reject)=>{
   request({hostname:'127.0.0.1',port:19142,path,method:body?'POST':'GET',headers:{host,origin,cookie,...extra}},res=>{
-   res.resume()
-   resolve({code:res.statusCode,cookie:res.headers['set-cookie']?.[0]})
+   let data=''
+   res.on('data',chunk=>data+=chunk)
+   res.on('end',()=>resolve({code:res.statusCode,cookie:res.headers['set-cookie']?.[0],data}))
   }).on('error',reject).end(body)
  })
 }
@@ -22,17 +23,23 @@ try{
  assert.equal((await link('/')).code,200)
  assert.equal((await link('/?ref=chat')).code,200)
  assert.equal((await link('/api/state')).code,403)
+ const records=JSON.parse((await hit('/api/state')).data).records
+ assert.ok(records.some(r=>r.kind==='announcement'))
+ assert.ok(records.every(r=>!['run','internal'].includes(r.kind)&&!('notes' in r)&&!('collection' in r)&&!('lastCollection' in r)))
+ assert.equal((await hit('/api/collect-source','{}')).code,401)
  assert.equal((await hit('/healthz')).code,200)
- assert.equal((await hit('/api/state')).code,401)
+ assert.equal(JSON.parse((await hit('/api/state')).data).isOwner,false)
+ assert.equal((await hit('/api/record','{}')).code,401)
+ assert.equal((await hit('/api/history')).code,401)
  assert.equal((await hit('/login','password=wrong')).code,401)
  assert.equal((await hit('/login','password='+password,'','https://other.example')).code,403)
  const login=await hit('/login','password='+password)
  assert.equal(login.code,303)
  assert.match(login.cookie,/Secure; HttpOnly; SameSite=Strict/)
  const cookie=login.cookie.split(';')[0]
- assert.equal((await hit('/api/state','',cookie)).code,200)
+ assert.equal(JSON.parse((await hit('/api/state','',cookie)).data).isOwner,true)
  assert.equal((await hit('/logout','x',cookie)).code,303)
- assert.equal((await hit('/api/state','',cookie)).code,401)
+ assert.equal(JSON.parse((await hit('/api/state','',cookie)).data).isOwner,false)
  console.log('Render authentication and health checks passed')
 }finally{
  server.kill()

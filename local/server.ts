@@ -1,3 +1,4 @@
+import {publicState} from './public'
 import {loginGate} from './auth'
 import {createServer} from 'node:http'
 import {readFileSync,readdirSync} from 'node:fs'
@@ -38,25 +39,32 @@ const server=createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')
  res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'")
  res.setHeader('X-Content-Type-Options','nosniff')
- res.setHeader('Referrer-Policy','no-referrer')
+ res.setHeader('Referrer-Policy','same-origin')
  try{
   if(req.url==='/healthz'&&req.method==='GET'){
    sqlite.prepare('SELECT 1 FROM local_migrations LIMIT 1').get()
    res.writeHead(200).end('ok');return
   }
   // External links may navigate to the hosted sign-in page, never to an API.
-  const landing=hosted&&req.method==='GET'&&req.url?.split('?')[0]==='/'&&
+  const landing=hosted&&req.method==='GET'&&['/','/login'].includes(req.url?.split('?')[0]||'')&&
    (!req.headers['sec-fetch-mode']||req.headers['sec-fetch-mode']==='navigate')
   const badOrigin=(req.method!=='GET'||!!req.headers.origin)&&req.headers.origin!==origin
   const external=['cross-site','same-site'].includes(req.headers['sec-fetch-site']||'')
   if(req.headers.host!==host||(!landing&&(badOrigin||external))){
    res.writeHead(403).end();return
   }
-  if(gate&&!await gate(req,res))return
+  const role=gate?await gate(req,res):"admin"
+  if(!role)return
   const url=new URL(req.url||'/',origin)
   if(url.origin!==origin){res.writeHead(400).end();return}
   const file=files.get(url.pathname)
   if(file&&req.method==='GET'){res.setHeader('Content-Type',file[0]+(typeof file[1]==='string'?'; charset=utf-8':''));res.end(file[1]);return}
+  if(role==='viewer'){
+   if(url.pathname!=='/api/state'){res.writeHead(401).end();return}
+   const data=await publicState()
+   res.writeHead(200,{'Content-Type':'application/json'}).end(await data.text())
+   return
+  }
   const handler=handlers.get(req.method+' '+url.pathname)
   if(!handler){res.writeHead(404).end();return}
   let size=0
