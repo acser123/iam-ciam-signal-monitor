@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: iam-ciam-signal-monitor
+    runtime: node
+    branch: render
+    plan: starter
+    region: oregon
+    numInstances: 1
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node dist/server.cjs --schedule
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"
+    disk:
+      name: monitor-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "24.22.3"
+      - key: MONITOR_DATA_DIR
+        value: /var/data
+      - key: ADMIN_PASSWORD
+        generateValue: true

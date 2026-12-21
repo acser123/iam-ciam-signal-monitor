@@ -1,3 +1,9 @@
+# Render deployment
+
+Use the render branch and render.yaml for a single Node service with a 1 GB persistent disk. Render generates ADMIN_PASSWORD. Reveal it only in the service Environment panel to sign in over HTTPS. Sessions expire after eight hours or on restart. Rotating the password requires a restart. The server accepts the assigned RENDER_EXTERNAL_HOSTNAME and uses Render's PORT. The public /healthz endpoint checks database connectivity.
+
+The service initializes its own database at /var/data/monitor.sqlite with bundled records. It does not import any private local or Sites data. Scheduled polling runs while the server is up. To disable it remove --schedule from the start command. Deploy changes manually after review. Run npm run build followed by node local/render-smoke.mjs to test hosted sign-in locally.
+
 # IAM & CIAM Signal Monitor — standalone edition
 
 Run the dashboard on a single trusted computer with Node.js and SQLite. No ChatGPT login, Cloudflare account, separate database service or hosting subscription is needed. The hosted edition stays on [main](https://github.com/acser123/iam-ciam-signal-monitor/tree/main).
