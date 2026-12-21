@@ -44,8 +44,12 @@ const server=createServer(async(req,res)=>{
    sqlite.prepare('SELECT 1 FROM local_migrations LIMIT 1').get()
    res.writeHead(200).end('ok');return
   }
-  if(req.headers.host!==host||((req.method!=='GET'||req.headers.origin)&&req.headers.origin!==origin)||
-   ['cross-site','same-site'].includes(req.headers['sec-fetch-site']||'')){
+  // External links may navigate to the hosted sign-in page, never to an API.
+  const landing=hosted&&req.method==='GET'&&req.url?.split('?')[0]==='/'&&
+   (!req.headers['sec-fetch-mode']||req.headers['sec-fetch-mode']==='navigate')
+  const badOrigin=(req.method!=='GET'||!!req.headers.origin)&&req.headers.origin!==origin
+  const external=['cross-site','same-site'].includes(req.headers['sec-fetch-site']||'')
+  if(req.headers.host!==host||(!landing&&(badOrigin||external))){
    res.writeHead(403).end();return
   }
   if(gate&&!await gate(req,res))return

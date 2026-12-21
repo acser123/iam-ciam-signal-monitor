@@ -34,7 +34,7 @@ export function loginGate(password:string){
    return false
   }
   if(sessions.has(id))return true
-  if(req.method==='GET'&&req.url==='/')res.writeHead(200,{'Content-Type':'text/html'}).end(form)
+  if(req.method==='GET'&&req.url?.split('?')[0]==='/')res.writeHead(200,{'Content-Type':'text/html'}).end(form)
   else res.writeHead(401,{'Content-Type':'application/json'}).end('{"error":"Sign in required"}')
   return false
  }
