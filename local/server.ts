@@ -1,3 +1,4 @@
+import {traffic,recordView,startRetention} from './traffic'
 import {publicState} from './public'
 import {loginGate} from './auth'
 import {createServer} from 'node:http'
@@ -57,12 +58,19 @@ const server=createServer(async(req,res)=>{
   if(!role)return
   const url=new URL(req.url||'/',origin)
   if(url.origin!==origin){res.writeHead(400).end();return}
+  if(role==='viewer'&&req.method==='GET'&&url.pathname==='/'){
+   try{recordView(req,res)}catch{console.warn('Traffic measurement failed')}
+  }
   const file=files.get(url.pathname)
   if(file&&req.method==='GET'){res.setHeader('Content-Type',file[0]+(typeof file[1]==='string'?'; charset=utf-8':''));res.end(file[1]);return}
   if(role==='viewer'){
    if(url.pathname!=='/api/state'){res.writeHead(401).end();return}
    const data=await publicState()
    res.writeHead(200,{'Content-Type':'application/json'}).end(await data.text())
+   return
+  }
+  if(hosted&&role==='admin'&&req.method==='GET'&&url.pathname==='/api/admin/traffic'){
+   res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(traffic(Number(url.searchParams.get('days')))))
    return
   }
   const handler=handlers.get(req.method+' '+url.pathname)
@@ -81,6 +89,7 @@ const server=createServer(async(req,res)=>{
 async function start(){
  restrictOutbound()
  await initialize()
+ if(hosted)startRetention()
  server.listen(port,hosted?'0.0.0.0':'127.0.0.1',()=>{
   console.log('Open',origin,'\nSQLite',filename,'\nBackground collection',scheduled?'on':'off')
   if(scheduled)schedule(async (_,options)=>collect.POST(new Request(origin+'/api/collect-source',{...options,body:JSON.stringify({...JSON.parse(String(options?.body)),background:true}),headers:{origin,'Content-Type':'application/json'}})))

@@ -33,13 +33,29 @@ try{
  assert.equal((await hit('/api/history')).code,401)
  assert.equal((await hit('/login','password=wrong')).code,401)
  assert.equal((await hit('/login','password='+password,'','https://other.example')).code,403)
+ const endpoint='/api/admin/traffic'
+ assert.equal((await hit(endpoint)).code,401)
+ const browser={'user-agent':'Mozilla/5.0 Chrome/123.0','cf-ipcountry':'US',referer:'https://example.org/private?secret=hidden'}
+ const view=await hit('/','',undefined,undefined,browser)
+ const visitor=view.cookie.split(';')[0]
+ await hit('/','',visitor,undefined,browser)
+ await hit('/','',visitor,undefined,{...browser,dnt:'1'})
  const login=await hit('/login','password='+password)
  assert.equal(login.code,303)
  assert.match(login.cookie,/Secure; HttpOnly; SameSite=Strict/)
  const cookie=login.cookie.split(';')[0]
  assert.equal(JSON.parse((await hit('/api/state','',cookie)).data).isOwner,true)
+ await hit('/','',cookie,undefined,browser)
+ const report=JSON.parse((await hit(endpoint+'?days=7','',cookie)).data)
+ assert.equal(report.views,2)
+ assert.equal(report.sessions,1)
+ assert.equal(report.active,1)
+ assert.equal(report.series.length,7)
+ assert.equal(report.recent[0].referrer,'example.org')
+ assert.doesNotMatch(JSON.stringify(report),/hidden|session_key|Mozilla/)
  assert.equal((await hit('/logout','x',cookie)).code,303)
  assert.equal(JSON.parse((await hit('/api/state','',cookie)).data).isOwner,false)
+ assert.equal((await hit(endpoint,'',cookie)).code,401)
  console.log('Render authentication and health checks passed')
 }finally{
  server.kill()

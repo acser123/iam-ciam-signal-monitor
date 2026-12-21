@@ -76,3 +76,7 @@ Integrity checks cannot prove every historical record survived. If a table
 is unreadable or the counts look wrong, preserve the original and restore a
 known good backup in a separate local folder. Set MONITOR_DATA_DIR to that
 folder before starting. Never mix logs from different copies.
+
+## Visitor traffic
+
+On Render, sign in at /login and select Visitor traffic. Only a signed-in administrator can read /api/admin/traffic. The report counts public dashboard loads including refreshes, excluding API calls, administrators, prefetches, and DNT or GPC requests. It estimates browser sessions with a random secure first-party cookie renewed for 30 minutes per view. The database keeps a hash of the token, timestamp, device and browser categories, likely bot flag, referring hostname and proxy country code when available. It does not record IP addresses, full URLs or raw user agents. Headers may be missing or inaccurate. An hourly cleanup removes records older than 30 days. No historical traffic is imported.
